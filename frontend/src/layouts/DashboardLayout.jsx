@@ -1,6 +1,7 @@
-﻿import { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useLocation, Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { useTheme } from '../context/ThemeContext';
 import {
   BrandLogo,
   IconDashboard,
@@ -21,6 +22,7 @@ import './DashboardLayout.css';
 
 export default function DashboardLayout({ children }) {
   const { user, logout, isAprendiz, isEmpresa, isAdmin, isFuncionario } = useAuth();
+  const { isDark, toggleTheme } = useTheme();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
@@ -173,6 +175,16 @@ export default function DashboardLayout({ children }) {
           </div>
 
           <div className="header-right">
+            <button
+              className="theme-toggle-btn"
+              onClick={toggleTheme}
+              aria-label={isDark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
+              title={isDark ? 'Modo claro' : 'Modo oscuro'}
+            >
+              <span className={`theme-toggle-icon ${isDark ? 'dark' : 'light'}`}>
+                {isDark ? '☀️' : '🌙'}
+              </span>
+            </button>
             <NotificationDropdown />
             <Badge variant="primary" className="header-role-badge">
               {getRoleLabel()}

@@ -1,6 +1,7 @@
-﻿import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { NotificationProvider } from './context/NotificationContext';
+import { ThemeProvider } from './context/ThemeContext';
 import { PublicOnlyRoute, ProtectedRoute } from './routes/ProtectedRoute';
 
 // Layouts
@@ -39,6 +40,7 @@ import ReportesAdmin from './pages/admin/Reportes';
 
 function App() {
   return (
+    <ThemeProvider>
     <AuthProvider>
       <NotificationProvider>
         <BrowserRouter>
@@ -167,6 +169,7 @@ function App() {
         </BrowserRouter>
       </NotificationProvider>
     </AuthProvider>
+    </ThemeProvider>
   );
 }
 

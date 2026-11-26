@@ -228,8 +228,8 @@ export default function HojaVida() {
                       key={h.id}
                       style={{
                         padding: '4px 10px',
-                        background: h.categoria === 'Blanda' ? '#f3e8ff' : 'var(--color-primary-light)',
-                        color: h.categoria === 'Blanda' ? '#7c3aed' : 'var(--color-primary-dark)',
+                        background: h.categoria === 'Blanda' ? 'var(--color-purple-light)' : 'var(--color-primary-light)',
+                        color: h.categoria === 'Blanda' ? 'var(--color-purple)' : 'var(--color-primary-dark)',
                         borderRadius: 'var(--radius-full)',
                         fontSize: 'var(--font-size-xs)',
                         fontWeight: 600
@@ -249,7 +249,7 @@ export default function HojaVida() {
           <div
             id="cv-print-area"
             style={{
-              background: '#FFFFFF',
+              background: 'var(--color-white)',
               borderRadius: 'var(--radius-xl)',
               boxShadow: 'var(--shadow-lg)',
               border: '1px solid var(--color-border)',
@@ -294,9 +294,9 @@ export default function HojaVida() {
                       marginTop: '12px'
                     }}
                   >
-                    <span>✉️ {data.email || data.correo || user?.email || 'juan.perez@soy.sena.edu.co'}</span>
-                    {data.telefono && <span>📱 {data.telefono}</span>}
-                    <span>📍 {data.ciudad || 'Bogotá D.C.'}</span>
+                    <span> {data.email || data.correo || user?.email || 'juan.perez@soy.sena.edu.co'}</span>
+                    {data.telefono && <span> {data.telefono}</span>}
+                    <span> {data.ciudad || 'Bogotá D.C.'}</span>
                   </div>
                 </div>
               </div>
@@ -315,7 +315,7 @@ export default function HojaVida() {
                   gap: '8px'
                 }}
               >
-                <span>👤</span> Perfil Profesional
+              Perfil Profesional
               </h3>
               <p style={{ color: 'var(--color-text)', lineHeight: 1.7, fontSize: '0.95rem' }}>
                 {data.perfil_profesional ||
@@ -336,7 +336,7 @@ export default function HojaVida() {
                   gap: '8px'
                 }}
               >
-                <span>🎓</span> Formación Académica
+              Formación Académica
               </h3>
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
@@ -394,7 +394,7 @@ export default function HojaVida() {
                   gap: '8px'
                 }}
               >
-                <span>🏢</span> Experiencia y Proyectos
+              Experiencia y Proyectos
               </h3>
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
@@ -412,7 +412,7 @@ export default function HojaVida() {
                         position: 'absolute',
                         width: '10px',
                         height: '10px',
-                        background: 'var(--color-navy)',
+                        background: 'var(--color-navy-dark)',
                         borderRadius: '50%',
                         left: '-6px',
                         top: '4px'

@@ -138,7 +138,7 @@ export default function VacanteDetalle() {
                     width: '64px',
                     height: '64px',
                     borderRadius: '16px',
-                    background: 'var(--color-navy)',
+                    background: 'var(--color-navy-dark)',
                     color: '#FFFFFF',
                     display: 'flex',
                     alignItems: 'center',

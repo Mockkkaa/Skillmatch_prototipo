@@ -181,8 +181,8 @@ export default function DashboardAdmin() {
                       width: '48px',
                       height: '48px',
                       borderRadius: '12px',
-                      background: '#fff7ed',
-                      color: '#c2410c',
+                      background: 'var(--color-warning-light)',
+                      color: 'var(--color-warning-text)',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center'
@@ -216,8 +216,8 @@ export default function DashboardAdmin() {
                       width: '48px',
                       height: '48px',
                       borderRadius: '12px',
-                      background: '#f3e8ff',
-                      color: '#7c3aed',
+                      background: 'var(--color-purple-light)',
+                      color: 'var(--color-purple)',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center'

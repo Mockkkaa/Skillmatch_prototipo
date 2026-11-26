@@ -10,6 +10,13 @@
   background-size: 24px 24px;
 }
 
+.auth-layout .auth-theme-toggle {
+  position: fixed;
+  top: var(--space-4);
+  right: var(--space-4);
+  z-index: var(--z-sticky);
+}
+
 .auth-container {
   width: 100%;
   max-width: 440px;

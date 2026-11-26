@@ -79,7 +79,7 @@ export default function Dashboard() {
       {/* Page Header */}
       <div className="page-header flex justify-between items-end flex-wrap gap-4 mb-6">
         <div>
-          <h1 style={{ fontSize: '1.875rem', fontWeight: 800, color: 'var(--color-navy)' }}>
+          <h1 style={{ fontSize: '1.875rem', fontWeight: 800, color: 'var(--color-text)' }}>
             Panel del Aprendiz
           </h1>
           <p style={{ color: 'var(--color-text-secondary)', marginTop: '4px' }}>
@@ -99,7 +99,7 @@ export default function Dashboard() {
           <div className="card-body flex flex-col h-full justify-between" style={{ padding: '24px' }}>
             <div>
               <div className="flex justify-between items-center mb-2">
-                <h3 style={{ fontSize: '1.05rem', fontWeight: 700, color: 'var(--color-navy)' }}>
+                <h3 style={{ fontSize: '1.05rem', fontWeight: 700, color: 'var(--color-text)' }}>
                   Completitud de Hoja de Vida
                 </h3>
                 <span style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--color-primary)' }}>
@@ -133,7 +133,7 @@ export default function Dashboard() {
               className="mb-3"
               style={{ width: '64px', height: '64px', fontSize: '1.25rem' }}
             />
-            <h3 style={{ fontSize: '1.1rem', fontWeight: 700, color: 'var(--color-navy)' }}>
+            <h3 style={{ fontSize: '1.1rem', fontWeight: 700, color: 'var(--color-text)' }}>
               {aprendizNombre}
             </h3>
             <p style={{ fontSize: '0.85rem', color: 'var(--color-text-secondary)', marginTop: '2px' }}>
@@ -153,7 +153,7 @@ export default function Dashboard() {
         {/* Quick Links Card */}
         <Card>
           <div className="card-body" style={{ padding: '24px' }}>
-            <h3 style={{ fontSize: '1.05rem', fontWeight: 700, color: 'var(--color-navy)', marginBottom: '16px' }}>
+            <h3 style={{ fontSize: '1.05rem', fontWeight: 700, color: 'var(--color-text)', marginBottom: '16px' }}>
               Gestión Rápida
             </h3>
             <div className="flex flex-col gap-2">
@@ -181,7 +181,7 @@ export default function Dashboard() {
         {/* Recent Applications */}
         <section>
           <div className="flex justify-between items-center mb-4">
-            <h2 style={{ fontSize: '1.25rem', fontWeight: 700, color: 'var(--color-navy)' }}>
+            <h2 style={{ fontSize: '1.25rem', fontWeight: 700, color: 'var(--color-text)' }}>
               Mis Postulaciones Recientes
             </h2>
             <Link to="/postulaciones" className="text-primary font-medium hover:underline text-sm">
@@ -225,7 +225,7 @@ export default function Dashboard() {
                             🏢
                           </div>
                           <div className="min-w-0">
-                            <h4 style={{ fontSize: '0.95rem', fontWeight: 700, color: 'var(--color-navy)' }} className="truncate">
+                            <h4 style={{ fontSize: '0.95rem', fontWeight: 700, color: 'var(--color-text)' }} className="truncate">
                               {cargo}
                             </h4>
                             <p style={{ fontSize: '0.8rem', color: 'var(--color-text-secondary)' }} className="truncate">
@@ -264,7 +264,7 @@ export default function Dashboard() {
                                 >
                                   {isDone ? '✓' : ''}
                                 </div>
-                                <span style={{ color: isDone ? 'var(--color-navy)' : 'var(--color-text-muted)' }}>
+                                <span style={{ color: isDone ? 'var(--color-text)' : 'var(--color-text-muted)' }}>
                                   {step}
                                 </span>
                               </div>
@@ -283,7 +283,7 @@ export default function Dashboard() {
         {/* Recommended Vacancies */}
         <section>
           <div className="flex justify-between items-center mb-4">
-            <h2 style={{ fontSize: '1.25rem', fontWeight: 700, color: 'var(--color-navy)' }}>
+            <h2 style={{ fontSize: '1.25rem', fontWeight: 700, color: 'var(--color-text)' }}>
               Ofertas Recomendadas
             </h2>
             <Link to="/ofertas" className="text-primary font-medium hover:underline text-sm">
@@ -304,7 +304,7 @@ export default function Dashboard() {
                           <Badge variant="primary">{vac.modalidad || 'Híbrido'}</Badge>
                           <Badge variant="gray">{vac.tipo_contrato || 'Contrato Aprendizaje'}</Badge>
                         </div>
-                        <h4 style={{ fontSize: '0.95rem', fontWeight: 700, color: 'var(--color-navy)' }} className="truncate">
+                        <h4 style={{ fontSize: '0.95rem', fontWeight: 700, color: 'var(--color-text)' }} className="truncate">
                           {cargo}
                         </h4>
                         <p style={{ fontSize: '0.8rem', color: 'var(--color-text-secondary)' }}>

@@ -91,7 +91,7 @@ export default function PerfilEmpresa() {
                   width: '80px',
                   height: '80px',
                   borderRadius: '20px',
-                  background: 'var(--color-navy)',
+                  background: 'var(--color-navy-dark)',
                   color: '#FFFFFF',
                   display: 'flex',
                   alignItems: 'center',

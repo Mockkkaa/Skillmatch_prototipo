@@ -269,27 +269,27 @@
 
 .badge-success {
   background: var(--color-success-light);
-  color: var(--color-success);
+  color: var(--color-success-text);
 }
 
 .badge-warning {
   background: var(--color-warning-light);
-  color: #92400e;
+  color: var(--color-warning-text);
 }
 
 .badge-error {
   background: var(--color-error-light);
-  color: #b91c1c;
+  color: var(--color-error-text);
 }
 
 .badge-info {
   background: var(--color-info-light);
-  color: #1d4ed8;
+  color: var(--color-info-text);
 }
 
 .badge-primary {
   background: var(--color-primary-light);
-  color: var(--color-primary-dark);
+  color: var(--color-primary-text);
 }
 
 .badge-blue {
@@ -298,8 +298,8 @@
 }
 
 .badge-purple {
-  background: #f3e8ff;
-  color: #7c3aed;
+  background: var(--color-purple-light);
+  color: var(--color-purple);
 }
 
 .badge-gray {
@@ -309,44 +309,44 @@
 
 /* Estado postulacion badges */
 .badge-ENVIADA {
-  background: #eff6ff;
-  color: #1d4ed8;
+  background: var(--color-info-light);
+  color: var(--color-info-text);
 }
 
 .badge-EN_REVISION {
   background: var(--color-warning-light);
-  color: #92400e;
+  color: var(--color-warning-text);
 }
 
 .badge-PRESELECCIONADO {
-  background: #f3e8ff;
-  color: #7c3aed;
+  background: var(--color-purple-light);
+  color: var(--color-purple);
 }
 
 .badge-RECHAZADO {
   background: var(--color-error-light);
-  color: #b91c1c;
+  color: var(--color-error-text);
 }
 
 .badge-FINALIZADO {
   background: var(--color-success-light);
-  color: var(--color-success);
+  color: var(--color-success-text);
 }
 
 /* Estado empresa */
 .badge-PENDIENTE {
   background: var(--color-warning-light);
-  color: #92400e;
+  color: var(--color-warning-text);
 }
 
 .badge-APROBADA {
   background: var(--color-success-light);
-  color: var(--color-success);
+  color: var(--color-success-text);
 }
 
 .badge-RECHAZADA {
   background: var(--color-error-light);
-  color: #b91c1c;
+  color: var(--color-error-text);
 }
 
 /* ==============================
@@ -474,25 +474,25 @@
 
 .alert-success {
   background: var(--color-success-light);
-  color: var(--color-primary-dark);
+  color: var(--color-success-text);
   border-color: rgba(46, 139, 87, 0.2);
 }
 
 .alert-error {
   background: var(--color-error-light);
-  color: #b91c1c;
+  color: var(--color-error-text);
   border-color: rgba(239, 68, 68, 0.2);
 }
 
 .alert-warning {
   background: var(--color-warning-light);
-  color: #92400e;
+  color: var(--color-warning-text);
   border-color: rgba(245, 158, 11, 0.2);
 }
 
 .alert-info {
   background: var(--color-info-light);
-  color: #1d4ed8;
+  color: var(--color-info-text);
   border-color: rgba(59, 130, 246, 0.2);
 }
 
@@ -681,13 +681,13 @@
 }
 
 .stat-icon-purple {
-  background: #f3e8ff;
-  color: #7c3aed;
+  background: var(--color-purple-light);
+  color: var(--color-purple);
 }
 
 .stat-icon-orange {
-  background: #fff7ed;
-  color: #c2410c;
+  background: var(--color-warning-light);
+  color: var(--color-warning-text);
 }
 
 

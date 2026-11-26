@@ -1,63 +1,76 @@
 /* ============================================================
    SKILLMATCH - Variables CSS
-   Sistema de diseño centralizado — Identidad SKILLMATCH
+   Sistema de diseño centralizado — Identidad SENA
    ============================================================ */
 
 :root {
-  /* === BRAND COLORS === */
-  --color-navy: #0B132B;
-  --color-navy-light: #1C2541;
-  --color-navy-mid: #162040;
+  /* === BRAND COLORS — SENA === */
+  --color-navy: #0A2E1A;
+  --color-navy-dark: #0A2E1A;
+  --color-navy-light: #12422A;
+  --color-navy-mid: #0D3620;
 
-  /* Primary — Verde empleabilidad */
-  --color-primary: #2E8B57;
-  --color-primary-dark: #236B43;
-  --color-primary-light: #E8F5EE;
-  --color-primary-hover: #267A4D;
+  /* Primary — Verde SENA institucional */
+  --color-primary: #39A900;
+  --color-primary-dark: #2D8700;
+  --color-primary-text: #2D8700;
+  --color-primary-light: #E6F7E0;
+  --color-primary-hover: #32960A;
 
-  /* Secondary — Verde claro */
-  --color-secondary: #3BA66B;
-  --color-secondary-light: #E0F5EC;
+  /* Secondary — Verde claro SENA */
+  --color-secondary: #4DC41A;
+  --color-secondary-light: #E9F9E0;
 
-  /* Blue — Para elementos secundarios */
-  --color-blue: #0B132B;
-  --color-blue-light: #E8F1F8;
-  --color-blue-mid: #1C2541;
-  --color-blue-accent: #3B82F6;
+  /* Accent — Naranja SENA */
+  --color-accent: #FF6600;
+  --color-accent-light: #FFF0E5;
+  --color-accent-dark: #E05A00;
+
+  /* Blue — Para elementos de información */
+  --color-blue: #0A2E1A;
+  --color-blue-light: #E6F7E0;
+  --color-blue-mid: #12422A;
+  --color-blue-accent: #39A900;
 
   /* Backgrounds */
-  --color-background: #F7F9FB;
+  --color-background: #F5F9F4;
   --color-white: #FFFFFF;
   --color-surface: #FFFFFF;
-  --color-surface-2: #F1F5F9;
+  --color-surface-2: #EDF5EB;
 
   /* Text */
-  --color-text: #1F2937;
-  --color-text-secondary: #6B7280;
-  --color-text-muted: #9CA3AF;
+  --color-text: #1A2E1A;
+  --color-text-secondary: #5A7258;
+  --color-text-muted: #8CA38A;
   --color-text-light: #FFFFFF;
 
   /* Borders */
-  --color-border: #E5E7EB;
-  --color-border-light: #F3F4F6;
-  --color-border-focus: #2E8B57;
+  --color-border: #D4E5D1;
+  --color-border-light: #E8F0E6;
+  --color-border-focus: #39A900;
 
   /* States */
-  --color-success: #2E8B57;
-  --color-success-light: #E8F5EE;
-  --color-warning: #F59E0B;
-  --color-warning-light: #FEF3C7;
-  --color-error: #EF4444;
-  --color-error-light: #FEE2E2;
-  --color-info: #3B82F6;
-  --color-info-light: #EFF6FF;
+  --color-success: #39A900;
+  --color-success-light: #E6F7E0;
+  --color-success-text: #2D8700;
+  --color-warning: #FF6600;
+  --color-warning-light: #FFF0E5;
+  --color-error: #DC3545;
+  --color-error-light: #FDEAEC;
+  --color-error-text: #B91C1C;
+  --color-info: #0D6EFD;
+  --color-info-light: #E8F0FE;
+  --color-info-text: #1D4ED8;
+  --color-warning-text: #92400E;
+  --color-purple: #7C3AED;
+  --color-purple-light: #F3E8FF;
 
   /* Badge colors */
-  --badge-enviada: #3B82F6;
-  --badge-revision: #F59E0B;
-  --badge-preseleccionado: #8B5CF6;
-  --badge-rechazado: #EF4444;
-  --badge-finalizado: #2E8B57;
+  --badge-enviada: #0D6EFD;
+  --badge-revision: #FF6600;
+  --badge-preseleccionado: #6F42C1;
+  --badge-rechazado: #DC3545;
+  --badge-finalizado: #39A900;
 
   /* === TYPOGRAPHY === */
   --font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
@@ -109,8 +122,8 @@
   --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.08);
   --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.10);
   --shadow-xl: 0 16px 48px rgba(0, 0, 0, 0.12);
-  --shadow-primary: 0 4px 16px rgba(46, 139, 87, 0.25);
-  --shadow-navy: 0 4px 16px rgba(11, 19, 43, 0.18);
+  --shadow-primary: 0 4px 16px rgba(57, 169, 0, 0.25);
+  --shadow-navy: 0 4px 16px rgba(10, 46, 26, 0.18);
 
   /* === LAYOUT === */
   --sidebar-width: 260px;
@@ -123,6 +136,7 @@
   --transition-fast: 150ms ease;
   --transition-normal: 250ms ease;
   --transition-slow: 400ms ease;
+  --transition-theme: 500ms cubic-bezier(0.4, 0, 0.2, 1);
 
   /* === Z-INDEX === */
   --z-dropdown: 100;
@@ -130,4 +144,74 @@
   --z-modal-backdrop: 300;
   --z-modal: 400;
   --z-toast: 500;
+}
+
+/* ============================================================
+   DARK MODE
+   ============================================================ */
+[data-theme="dark"] {
+  --color-navy: #E8F5E6;
+  --color-navy-dark: #0D1A0F;
+  --color-navy-light: #142211;
+  --color-navy-mid: #101E0D;
+
+  --color-primary: #4ACA12;
+  --color-primary-dark: #39A900;
+  --color-primary-text: #75DE55;
+  --color-primary-light: #1A3A12;
+  --color-primary-hover: #56D620;
+
+  --color-secondary: #5DD82E;
+  --color-secondary-light: #1A3A12;
+
+  --color-accent: #FF7A1A;
+  --color-accent-light: #3A2510;
+  --color-accent-dark: #FF6600;
+
+  --color-blue: #4ACA12;
+  --color-blue-light: #1A3A12;
+  --color-blue-mid: #142211;
+  --color-blue-accent: #4ACA12;
+
+  /* Backgrounds */
+  --color-background: #0D1A0F;
+  --color-white: #152214;
+  --color-surface: #152214;
+  --color-surface-2: #1C2D1A;
+
+  /* Text */
+  --color-text: #E8F5E6;
+  --color-text-secondary: #A3C4A0;
+  --color-text-muted: #6E9A6A;
+  --color-text-light: #FFFFFF;
+
+  /* Borders */
+  --color-border: #2A4228;
+  --color-border-light: #1E3220;
+  --color-border-focus: #4ACA12;
+
+  /* States */
+  --color-success: #4ACA12;
+  --color-success-light: #1A3A12;
+  --color-success-text: #75DE55;
+  --color-warning: #FF7A1A;
+  --color-warning-light: #3A2510;
+  --color-error: #FF4D5E;
+  --color-error-light: #3A1218;
+  --color-error-text: #FF8791;
+  --color-info: #4D9BFF;
+  --color-info-light: #122440;
+  --color-info-text: #82B8FF;
+  --color-warning-text: #FFC078;
+  --color-purple: #C4A5FF;
+  --color-purple-light: #33204F;
+
+  /* Shadows */
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.45);
+  --shadow-xl: 0 16px 48px rgba(0, 0, 0, 0.5);
+  --shadow-primary: 0 4px 16px rgba(74, 202, 18, 0.2);
+  --shadow-navy: 0 4px 16px rgba(0, 0, 0, 0.5);
 }

@@ -208,8 +208,8 @@ export default function Formacion() {
                           style={{
                             fontSize: 'var(--font-size-xs)',
                             fontWeight: 700,
-                            background: '#eff6ff',
-                            color: '#1d4ed8',
+                            background: 'var(--color-info-light)',
+                            color: 'var(--color-info-text)',
                             padding: '2px 10px',
                             borderRadius: 'var(--radius-full)'
                           }}

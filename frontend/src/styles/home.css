@@ -4,7 +4,7 @@
 
 /* --- Hero Section --- */
 .home-hero-section {
-  background: linear-gradient(180deg, #FFFFFF 0%, #F4F7F6 100%);
+  background: linear-gradient(180deg, var(--color-white) 0%, var(--color-background) 100%);
   padding: 70px 0 50px;
   border-bottom: 1px solid var(--color-border);
   position: relative;
@@ -171,7 +171,7 @@
 /* --- Sección Ofertas Destacadas --- */
 .home-featured-section {
   padding: 70px 0;
-  background: #F8FAFC;
+  background: var(--color-surface-2);
   border-top: 1px solid var(--color-border);
   border-bottom: 1px solid var(--color-border);
 }
@@ -331,7 +331,7 @@
 /* --- Sección Preguntas Frecuentes (FAQs) --- */
 .home-faq-section {
   padding: 80px 0 100px;
-  background: #F8FAFC;
+  background: var(--color-surface-2);
 }
 
 .home-faq-container {

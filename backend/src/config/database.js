@@ -27,7 +27,7 @@ pool.on('connection', (connection) => {
   });
 });
 
-// Test connection on startup
+// Probar conexion
 async function testConnection() {
   try {
     const conn = await pool.getConnection();
