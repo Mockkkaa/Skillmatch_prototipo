@@ -1,23 +1,12 @@
 import { Link } from 'react-router-dom';
 import { BrandLogo } from '../components/common/Icons';
-import { useTheme } from '../context/ThemeContext';
+import ThemeToggle from '../components/common/ThemeToggle';
 import './AuthLayout.css';
 
 export default function AuthLayout({ children, title, subtitle }) {
-  const { isDark, toggleTheme } = useTheme();
-
   return (
     <div className="auth-layout">
-      <button
-        className="theme-toggle-btn auth-theme-toggle"
-        onClick={toggleTheme}
-        aria-label={isDark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
-        title={isDark ? 'Modo claro' : 'Modo oscuro'}
-      >
-        <span className={`theme-toggle-icon ${isDark ? 'dark' : 'light'}`}>
-          {isDark ? '☀️' : '🌙'}
-        </span>
-      </button>
+      <ThemeToggle className="auth-theme-toggle" />
       <div className="auth-container animate-fade">
         <div className="auth-header">
           <Link to="/" className="brand-link justify-center">

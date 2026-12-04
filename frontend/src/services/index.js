@@ -2,7 +2,7 @@ import api from './api';
 
 export const authService = {
   register: (data) => api.post('/auth/register', data),
-  login: (data) => api.post('/auth/login', data),
+  login: (data, config) => api.post('/auth/login', data, config),
   me: () => api.get('/auth/me'),
 };
 

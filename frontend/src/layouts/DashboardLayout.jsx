@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useLocation, Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { useTheme } from '../context/ThemeContext';
 import {
   BrandLogo,
   IconDashboard,
@@ -18,14 +17,24 @@ import {
 import Avatar from '../components/common/Avatar';
 import Badge from '../components/common/Badge';
 import NotificationDropdown from '../components/common/NotificationDropdown';
+import ThemeToggle from '../components/common/ThemeToggle';
 import './DashboardLayout.css';
 
 export default function DashboardLayout({ children }) {
   const { user, logout, isAprendiz, isEmpresa, isAdmin, isFuncionario } = useAuth();
-  const { isDark, toggleTheme } = useTheme();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [openGroups, setOpenGroups] = useState({
+    empresas: true,
+    aprendices: false,
+    contratos: false,
+    avanzadas: false,
+  });
   const location = useLocation();
   const navigate = useNavigate();
+
+  const toggleGroup = (group) => {
+    setOpenGroups((prev) => ({ ...prev, [group]: !prev[group] }));
+  };
 
   useEffect(() => {
     setSidebarOpen(false);
@@ -68,6 +77,13 @@ export default function DashboardLayout({ children }) {
     if (path.startsWith('/admin/empresas')) return 'Aprobación de Empresas';
     if (path.startsWith('/admin/vacantes')) return 'Supervisión de Vacantes';
     if (path.startsWith('/admin/reportes')) return 'Reportes y Métricas';
+    if (path === '/funcionario') return 'Panel de Funcionario';
+    if (path.startsWith('/funcionario/empresas')) return 'Administrar · Empresas';
+    if (path.startsWith('/funcionario/aprendices')) return 'Administrar · Aprendices';
+    if (path.startsWith('/funcionario/contratos')) return 'Administrar · Contratos';
+    if (path.startsWith('/funcionario/reportes')) return 'Reportes';
+    if (path.startsWith('/funcionario/avanzadas')) return 'Opciones Avanzadas';
+    if (path.startsWith('/funcionario/mi-cuenta')) return 'Mi Cuenta';
     return 'SkillMatch';
   };
 
@@ -136,11 +152,109 @@ export default function DashboardLayout({ children }) {
               <NavItem to="/admin/vacantes" icon={<IconBriefcase />} label="Todas las Vacantes" />
             </>
           )}
+
+          {isFuncionario() && (
+            <>
+              <div className="nav-section mt-4">Administrar (SGVA)</div>
+
+              <button
+                type="button"
+                className={`nav-group-btn ${openGroups.empresas ? 'open' : ''}`}
+                onClick={() => toggleGroup('empresas')}
+              >
+                <span className="nav-group-left">
+                  <span className="nav-icon"><IconBuilding /></span>
+                  <span className="nav-label">Empresas</span>
+                </span>
+                <span className="nav-chevron">▾</span>
+              </button>
+              {openGroups.empresas && (
+                <div className="nav-submenu">
+                  <Link to="/funcionario/empresas/buscar" className={`nav-subitem ${location.pathname === '/funcionario/empresas/buscar' ? 'active' : ''}`}>Buscar/Ingresar como Empresa</Link>
+                  <Link to="/funcionario/empresas/consultar" className={`nav-subitem ${location.pathname === '/funcionario/empresas/consultar' ? 'active' : ''}`}>Consultar Empresa</Link>
+                  <Link to="/funcionario/empresas/cartas" className={`nav-subitem ${location.pathname === '/funcionario/empresas/cartas' ? 'active' : ''}`}>Cartas solicitadas empresas</Link>
+                  <Link to="/funcionario/empresas/solicitudes" className={`nav-subitem ${location.pathname === '/funcionario/empresas/solicitudes' ? 'active' : ''}`}>Gestión de solicitudes</Link>
+                  <Link to="/funcionario/empresas/regulacion" className={`nav-subitem ${location.pathname === '/funcionario/empresas/regulacion' ? 'active' : ''}`}>Regulación</Link>
+                  <Link to="/funcionario/empresas/estado-cuenta" className={`nav-subitem ${location.pathname === '/funcionario/empresas/estado-cuenta' ? 'active' : ''}`}>Estado de cuenta</Link>
+                  <Link to="/funcionario/empresas/cargue-masivo" className={`nav-subitem ${location.pathname === '/funcionario/empresas/cargue-masivo' ? 'active' : ''}`}>Cargue masivo contratos</Link>
+                  <Link to="/funcionario/empresas/eliminar-ugpp" className={`nav-subitem ${location.pathname === '/funcionario/empresas/eliminar-ugpp' ? 'active' : ''}`}>Eliminar UGPP</Link>
+                </div>
+              )}
+
+              <button
+                type="button"
+                className={`nav-group-btn ${openGroups.aprendices ? 'open' : ''}`}
+                onClick={() => toggleGroup('aprendices')}
+              >
+                <span className="nav-group-left">
+                  <span className="nav-icon"><IconGraduation /></span>
+                  <span className="nav-label">Aprendices</span>
+                </span>
+                <span className="nav-chevron">▾</span>
+              </button>
+              {openGroups.aprendices && (
+                <div className="nav-submenu">
+                  <Link to="/funcionario/aprendices/buscar" className={`nav-subitem ${location.pathname === '/funcionario/aprendices/buscar' ? 'active' : ''}`}>Buscar/Ingresar como Aprendiz</Link>
+                  <Link to="/funcionario/aprendices/consultar" className={`nav-subitem ${location.pathname === '/funcionario/aprendices/consultar' ? 'active' : ''}`}>Consultar Aprendiz</Link>
+                  <Link to="/funcionario/aprendices/ficha" className={`nav-subitem ${location.pathname === '/funcionario/aprendices/ficha' ? 'active' : ''}`}>Consultar por ficha</Link>
+                  <Link to="/funcionario/aprendices/academico" className={`nav-subitem ${location.pathname === '/funcionario/aprendices/academico' ? 'active' : ''}`}>Modificar académico</Link>
+                  <Link to="/funcionario/aprendices/movimientos" className={`nav-subitem ${location.pathname === '/funcionario/aprendices/movimientos' ? 'active' : ''}`}>Consultar Movimientos</Link>
+                </div>
+              )}
+
+              <button
+                type="button"
+                className={`nav-group-btn ${openGroups.contratos ? 'open' : ''}`}
+                onClick={() => toggleGroup('contratos')}
+              >
+                <span className="nav-group-left">
+                  <span className="nav-icon"><IconBriefcase /></span>
+                  <span className="nav-label">Contratos</span>
+                </span>
+                <span className="nav-chevron">▾</span>
+              </button>
+              {openGroups.contratos && (
+                <div className="nav-submenu">
+                  <Link to="/funcionario/contratos/por-aprendiz" className={`nav-subitem ${location.pathname === '/funcionario/contratos/por-aprendiz' ? 'active' : ''}`}>Consultar Contratos por aprendiz</Link>
+                  <Link to="/funcionario/contratos/consultar" className={`nav-subitem ${location.pathname === '/funcionario/contratos/consultar' ? 'active' : ''}`}>Consultar Contratos</Link>
+                  <Link to="/funcionario/contratos/cambios-especiales" className={`nav-subitem ${location.pathname === '/funcionario/contratos/cambios-especiales' ? 'active' : ''}`}>Cambios Especiales</Link>
+                  <Link to="/funcionario/contratos/suspensiones" className={`nav-subitem ${location.pathname === '/funcionario/contratos/suspensiones' ? 'active' : ''}`}>Consultar suspensiones</Link>
+                  <Link to="/funcionario/contratos/prorrogas" className={`nav-subitem ${location.pathname === '/funcionario/contratos/prorrogas' ? 'active' : ''}`}>Manejo Prorrogas</Link>
+                  <Link to="/funcionario/contratos/reenviar-sofia" className={`nav-subitem ${location.pathname === '/funcionario/contratos/reenviar-sofia' ? 'active' : ''}`}>Reenviar contrato a SOFIA</Link>
+                </div>
+              )}
+
+              <button
+                type="button"
+                className={`nav-group-btn ${openGroups.avanzadas ? 'open' : ''}`}
+                onClick={() => toggleGroup('avanzadas')}
+              >
+                <span className="nav-group-left">
+                  <span className="nav-icon"><IconUsers /></span>
+                  <span className="nav-label">Avanzadas</span>
+                </span>
+                <span className="nav-chevron">▾</span>
+              </button>
+              {openGroups.avanzadas && (
+                <div className="nav-submenu">
+                  <Link to="/funcionario/avanzadas/validar-empresa" className={`nav-subitem ${location.pathname === '/funcionario/avanzadas/validar-empresa' ? 'active' : ''}`}>Validar Empresa</Link>
+                  <Link to="/funcionario/avanzadas/monitor-ws" className={`nav-subitem ${location.pathname === '/funcionario/avanzadas/monitor-ws' ? 'active' : ''}`}>Monitor Web Service</Link>
+                  <Link to="/funcionario/avanzadas/historial" className={`nav-subitem ${location.pathname === '/funcionario/avanzadas/historial' ? 'active' : ''}`}>Historial Acciones</Link>
+                  <Link to="/funcionario/avanzadas/cambiar-documento" className={`nav-subitem ${location.pathname === '/funcionario/avanzadas/cambiar-documento' ? 'active' : ''}`}>Cambiar Documento de Aprendiz</Link>
+                  <Link to="/funcionario/avanzadas/eliminar-aprendiz" className={`nav-subitem ${location.pathname === '/funcionario/avanzadas/eliminar-aprendiz' ? 'active' : ''}`}>Eliminar aprendiz masivo</Link>
+                  <Link to="/funcionario/avanzadas/mensajes" className={`nav-subitem ${location.pathname === '/funcionario/avanzadas/mensajes' ? 'active' : ''}`}>Mensajes funcionario</Link>
+                </div>
+              )}
+
+              <NavItem to="/funcionario/mi-cuenta" icon={<IconUser />} label="Mi Cuenta" />
+            </>
+          )}
         </nav>
 
         <div className="sidebar-footer">
           <div className="user-mini-profile">
             <Avatar
+              src={user?.foto_perfil}
               name={user?.nombre || 'Usuario'}
               size="sm"
             />
@@ -175,22 +289,13 @@ export default function DashboardLayout({ children }) {
           </div>
 
           <div className="header-right">
-            <button
-              className="theme-toggle-btn"
-              onClick={toggleTheme}
-              aria-label={isDark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
-              title={isDark ? 'Modo claro' : 'Modo oscuro'}
-            >
-              <span className={`theme-toggle-icon ${isDark ? 'dark' : 'light'}`}>
-                {isDark ? '☀️' : '🌙'}
-              </span>
-            </button>
+            <ThemeToggle />
             <NotificationDropdown />
             <Badge variant="primary" className="header-role-badge">
               {getRoleLabel()}
             </Badge>
             <div className="user-profile-header">
-              <Avatar name={user?.nombre || 'U'} size="sm" />
+              <Avatar src={user?.foto_perfil} name={user?.nombre || 'U'} size="sm" />
               <span className="user-greeting-name">{user?.nombre?.split(' ')[0]}</span>
             </div>
           </div>

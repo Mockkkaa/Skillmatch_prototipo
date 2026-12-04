@@ -17,8 +17,6 @@ const PROGRAMAS_SENA = [
 
 // Preguntas frecuentes
 const FAQS = [
-
-
   {
     pregunta: '¿Tiene algún costo registrarse o postularse en SKILLMATCH?',
     respuesta: 'No. SKILLMATCH es una plataforma oficial y completamente gratuita tanto para aprendices del SENA como para las empresas aliadas.'
@@ -305,8 +303,8 @@ export default function Home() {
             <div style={{ maxWidth: '600px' }}>
               <span
                 style={{
-                  background: 'rgba(46, 139, 87, 0.3)',
-                  color: 'var(--color-secondary)',
+                  background: 'color-mix(in srgb, var(--color-primary) 22%, transparent)',
+                  color: '#FFFFFF',
                   padding: '4px 14px',
                   borderRadius: 'var(--radius-full)',
                   fontSize: 'var(--font-size-xs)',
@@ -424,6 +422,7 @@ export default function Home() {
                     className="home-faq-question"
                     onClick={() => toggleFaq(index)}
                     type="button"
+                    aria-expanded={isOpen}
                   >
                     <span>{faq.pregunta}</span>
                     <span className={`home-faq-icon ${isOpen ? 'open' : ''}`}>+</span>

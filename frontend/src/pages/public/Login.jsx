@@ -21,15 +21,16 @@ export default function Login() {
     const creds = {
       aprendiz: { correo: 'santiago.r@misena.edu.co', contrasena: 'Aprendiz2024!' },
       empresa: { correo: 'contacto@techcorp.co', contrasena: 'Empresa2024!' },
-      admin: { correo: 'admin@skillmatch.co', contrasena: 'Admin2024!' }
+      admin: { correo: 'admin@skillmatch.co', contrasena: 'Admin2024!' },
+      funcionario: { correo: 'funcionario@sena.edu.co', contrasena: 'Funcionario2024!' }
     };
 
     try {
       const targetCreds = creds[role];
-      const response = await authService.login(targetCreds);
+      const response = await authService.login(targetCreds, { timeout: 1500 });
       if (response.data.success) {
         login(response.data.token, response.data.user);
-        if (role === 'admin') navigate('/admin');
+        if (role === 'admin' || role === 'funcionario') navigate('/admin');
         else if (role === 'empresa') navigate('/empresa');
         else navigate('/dashboard');
         return;
@@ -65,6 +66,15 @@ export default function Login() {
           rol: 'ADMINISTRADOR'
         };
         login('mock-jwt-token-admin', demoUser);
+        navigate('/admin');
+      } else if (role === 'funcionario') {
+        demoUser = {
+          id: 2,
+          nombre: 'Laura Gómez',
+          email: 'funcionario@sena.edu.co',
+          rol: 'FUNCIONARIO'
+        };
+        login('mock-jwt-token-funcionario', demoUser);
         navigate('/admin');
       }
     } finally {
@@ -167,12 +177,12 @@ export default function Login() {
         >
           Acceso Rápido de Prueba (Modo Prototipo)
         </p>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '8px' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '8px' }}>
           <button
             type="button"
             className="btn btn-ghost btn-sm"
             onClick={() => handleDemoLogin('aprendiz')}
-            style={{ fontSize: '11px', padding: '6px 4px' }}
+            style={{ fontSize: '12px', padding: '8px 6px' }}
           >
             👨‍🎓 Aprendiz
           </button>
@@ -180,15 +190,23 @@ export default function Login() {
             type="button"
             className="btn btn-ghost btn-sm"
             onClick={() => handleDemoLogin('empresa')}
-            style={{ fontSize: '11px', padding: '6px 4px' }}
+            style={{ fontSize: '12px', padding: '8px 6px' }}
           >
             🏢 Empresa
           </button>
           <button
             type="button"
             className="btn btn-ghost btn-sm"
+            onClick={() => handleDemoLogin('funcionario')}
+            style={{ fontSize: '12px', padding: '8px 6px' }}
+          >
+            🏛️ Funcionario
+          </button>
+          <button
+            type="button"
+            className="btn btn-ghost btn-sm"
             onClick={() => handleDemoLogin('admin')}
-            style={{ fontSize: '11px', padding: '6px 4px' }}
+            style={{ fontSize: '12px', padding: '8px 6px' }}
           >
             ⚙️ Admin
           </button>

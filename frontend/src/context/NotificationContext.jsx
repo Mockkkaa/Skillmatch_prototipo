@@ -1,4 +1,4 @@
-﻿import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import api from '../services/api';
 import { useAuth } from './AuthContext';
 
@@ -11,7 +11,8 @@ export function NotificationProvider({ children }) {
   const [loading, setLoading] = useState(false);
 
   const fetchNotifications = useCallback(async () => {
-    if (!user) return;
+    const token = localStorage.getItem('skillmatch_token');
+    if (!user || token?.startsWith('mock-jwt-token-')) return;
     try {
       setLoading(true);
       const res = await api.get('/notificaciones');

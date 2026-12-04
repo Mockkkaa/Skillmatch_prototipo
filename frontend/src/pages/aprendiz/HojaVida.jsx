@@ -266,7 +266,7 @@ export default function HojaVida() {
             >
               <div style={{ display: 'flex', gap: '24px', alignItems: 'center', flexWrap: 'wrap' }}>
                 <Avatar
-                  src={data.foto_url}
+                  src={data.foto_url || data.foto_perfil || user?.foto_perfil || localStorage.getItem(`skillmatch_aprendiz_foto_${user?.aprendiz_id || 1}`)}
                   name={fullName}
                   size="xl"
                   style={{

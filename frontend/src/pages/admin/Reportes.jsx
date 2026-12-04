@@ -9,6 +9,7 @@ import Badge from '../../components/common/Badge';
 import Toast from '../../components/common/Toast';
 import { mockAdminStats, mockReportes } from '../../data/mockData';
 import { useTheme } from '../../context/ThemeContext';
+import { exportarExcel, exportarPDF } from '../../utils/exportReportes';
 
 // --- Chart.js ---
 import {
@@ -48,6 +49,8 @@ export default function ReportesAdmin() {
   const [fechaInicio, setFechaInicio] = useState('2025-01-01');
   const [fechaFin, setFechaFin] = useState('2025-03-30');
   const [generando, setGenerando] = useState(false);
+  const [exportandoExcel, setExportandoExcel] = useState(false);
+  const [exportandoPDF, setExportandoPDF] = useState(false);
   const [reporteGenerado, setReporteGenerado] = useState(true);
   const [toast, setToast] = useState(null);
 
@@ -306,27 +309,46 @@ export default function ReportesAdmin() {
         </div>
         <div className="flex gap-2">
           <Button
-            variant="ghost"
-            onClick={() => {
-              const csvRows = [
-                ['Programa SENA', 'Total Postulados', 'Tasa Colocacion Estimada'],
-                ...programas.map((p) => [p.programa || p.nombre, p.total || p.cantidad, '82%'])
-              ];
-              const csvContent = 'data:text/csv;charset=utf-8,' + csvRows.map((e) => e.join(',')).join('\n');
-              const encodedUri = encodeURI(csvContent);
-              const link = document.createElement('a');
-              link.setAttribute('href', encodedUri);
-              link.setAttribute('download', `reporte_empleabilidad_${new Date().toISOString().slice(0, 10)}.csv`);
-              document.body.appendChild(link);
-              link.click();
-              document.body.removeChild(link);
-              setToast('Reporte descargado en formato CSV compatible con Excel.');
+            variant="secondary"
+            isLoading={exportandoExcel}
+            onClick={async () => {
+              try {
+                setExportandoExcel(true);
+                await exportarExcel({
+                  programas,
+                  stats: s,
+                  tipoReporte,
+                  fechaInicio,
+                  fechaFin,
+                });
+                setToast('Reporte Excel (.xlsx) descargado con plantilla institucional.');
+              } finally {
+                setExportandoExcel(false);
+              }
             }}
           >
-            📊 Exportar a Excel (CSV)
+            📊 Exportar Excel (.xlsx)
           </Button>
-          <Button variant="ghost" onClick={() => window.print()}>
-            🖨️ Exportar Informe PDF
+          <Button
+            variant="primary"
+            isLoading={exportandoPDF}
+            onClick={() => {
+              try {
+                setExportandoPDF(true);
+                exportarPDF({
+                  programas,
+                  stats: s,
+                  tipoReporte,
+                  fechaInicio,
+                  fechaFin,
+                });
+                setToast('Informe PDF descargado correctamente.');
+              } finally {
+                setExportandoPDF(false);
+              }
+            }}
+          >
+            📄 Descargar PDF
           </Button>
         </div>
       </div>

@@ -24,7 +24,10 @@ api.interceptors.response.use(
     const isAuthEndpoint = error.config?.url?.includes('/auth/login') ||
                            error.config?.url?.includes('/auth/register');
 
-    if (error.response?.status === 401 && !isAuthEndpoint) {
+    const token = localStorage.getItem('skillmatch_token');
+    const isMockToken = token?.startsWith('mock-jwt-token-');
+
+    if (error.response?.status === 401 && !isAuthEndpoint && !isMockToken) {
       localStorage.removeItem('skillmatch_token');
       localStorage.removeItem('skillmatch_user');
       window.location.href = '/login';

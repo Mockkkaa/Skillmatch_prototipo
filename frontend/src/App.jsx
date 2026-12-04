@@ -38,6 +38,9 @@ import EmpresasAdmin from './pages/admin/Empresas';
 import VacantesAdmin from './pages/admin/Vacantes';
 import ReportesAdmin from './pages/admin/Reportes';
 
+// Funcionario Pages
+import DashboardFuncionario from './pages/funcionario/Dashboard';
+
 function App() {
   return (
     <ThemeProvider>
@@ -152,6 +155,18 @@ function App() {
             <Route path="/admin/reportes" element={
               <ProtectedRoute roles={['ADMINISTRADOR', 'FUNCIONARIO']}>
                 <DashboardLayout><ReportesAdmin /></DashboardLayout>
+              </ProtectedRoute>
+            } />
+
+            {/* Rutas Funcionario SENA */}
+            <Route path="/funcionario" element={
+              <ProtectedRoute roles={['FUNCIONARIO']}>
+                <DashboardLayout><DashboardFuncionario /></DashboardLayout>
+              </ProtectedRoute>
+            } />
+            <Route path="/funcionario/*" element={
+              <ProtectedRoute roles={['FUNCIONARIO']}>
+                <DashboardLayout><DashboardFuncionario /></DashboardLayout>
               </ProtectedRoute>
             } />
 

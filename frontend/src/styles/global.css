@@ -178,8 +178,22 @@ ul, ol { list-style: none; }
 }
 
 /* ==============================
-   THEME TRANSITION
+   THEME TRANSITION (View Transitions API + Fallback)
    ============================== */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 9999;
+}
+
 .theme-transitioning,
 .theme-transitioning *,
 .theme-transitioning *::before,
@@ -203,8 +217,13 @@ ul, ol { list-style: none; }
   border-radius: var(--radius-full);
   border: 1.5px solid var(--color-border);
   background: var(--color-surface);
+  color: var(--color-text);
   cursor: pointer;
-  transition: all var(--transition-normal);
+  transition: transform 280ms cubic-bezier(0.34, 1.56, 0.64, 1),
+              background-color 250ms ease,
+              border-color 250ms ease,
+              color 250ms ease,
+              box-shadow 250ms ease;
   position: relative;
   overflow: hidden;
   flex-shrink: 0;
@@ -213,48 +232,48 @@ ul, ol { list-style: none; }
 .theme-toggle-btn:hover {
   background: var(--color-primary-light);
   border-color: var(--color-primary);
+  color: var(--color-primary);
   transform: scale(1.08);
-  box-shadow: 0 0 16px rgba(57, 169, 0, 0.2);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--color-primary) 28%, transparent);
 }
 
 .theme-toggle-btn:active {
-  transform: scale(0.95);
+  transform: scale(0.92);
 }
 
-.theme-toggle-icon {
-  display: inline-flex;
-  font-size: 1.15rem;
-  line-height: 1;
-  transition: transform 500ms cubic-bezier(0.4, 0, 0.2, 1),
+.theme-toggle-svg {
+  display: block;
+  transform-origin: center;
+  transition: transform 550ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.theme-toggle-btn.is-light .theme-toggle-svg {
+  transform: rotate(0deg);
+}
+
+.theme-toggle-btn.is-dark .theme-toggle-svg {
+  transform: rotate(-28deg);
+}
+
+.theme-toggle-core,
+.theme-toggle-moon-cut {
+  transition: cx 500ms cubic-bezier(0.34, 1.56, 0.64, 1),
+              cy 500ms cubic-bezier(0.34, 1.56, 0.64, 1),
+              r 500ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.theme-toggle-rays {
+  transform-origin: center;
+  transition: transform 500ms cubic-bezier(0.34, 1.56, 0.64, 1),
               opacity 300ms ease;
 }
 
-.theme-toggle-icon.light {
-  animation: moonRise 500ms cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+.theme-toggle-btn.is-light .theme-toggle-rays {
+  transform: rotate(0deg) scale(1);
+  opacity: 1;
 }
 
-.theme-toggle-icon.dark {
-  animation: sunRise 500ms cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
-}
-
-@keyframes moonRise {
-  0% {
-    transform: rotate(-90deg) scale(0.5);
-    opacity: 0;
-  }
-  100% {
-    transform: rotate(0deg) scale(1);
-    opacity: 1;
-  }
-}
-
-@keyframes sunRise {
-  0% {
-    transform: rotate(90deg) scale(0.5);
-    opacity: 0;
-  }
-  100% {
-    transform: rotate(0deg) scale(1);
-    opacity: 1;
-  }
+.theme-toggle-btn.is-dark .theme-toggle-rays {
+  transform: rotate(45deg) scale(0.35);
+  opacity: 0;
 }

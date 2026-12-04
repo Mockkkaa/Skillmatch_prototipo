@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 
 export default function Avatar({
   src,
@@ -8,6 +8,10 @@ export default function Avatar({
   style
 }) {
   const [imgError, setImgError] = useState(false);
+
+  useEffect(() => {
+    setImgError(false);
+  }, [src]);
 
   // Compute initials from name (up to 2 letters)
   const getInitials = (n) => {

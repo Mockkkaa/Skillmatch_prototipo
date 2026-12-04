@@ -1,13 +1,12 @@
 import { Link, useLocation } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import { BrandLogo } from '../components/common/Icons';
-import { useTheme } from '../context/ThemeContext';
+import ThemeToggle from '../components/common/ThemeToggle';
 import './PublicLayout.css';
 
 export default function PublicLayout({ children }) {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const { isDark, toggleTheme } = useTheme();
   const location = useLocation();
 
   useEffect(() => {
@@ -59,16 +58,7 @@ export default function PublicLayout({ children }) {
             </nav>
 
             <div className="public-header-actions">
-              <button
-                className="theme-toggle-btn"
-                onClick={toggleTheme}
-                aria-label={isDark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
-                title={isDark ? 'Modo claro' : 'Modo oscuro'}
-              >
-                <span className={`theme-toggle-icon ${isDark ? 'dark' : 'light'}`}>
-                  {isDark ? '☀️' : '🌙'}
-                </span>
-              </button>
+              <ThemeToggle />
               <Link to="/login" className="btn btn-ghost btn-sm">
                 Iniciar sesión
               </Link>

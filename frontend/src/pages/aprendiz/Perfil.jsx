@@ -38,17 +38,30 @@ export default function Perfil() {
           userService.getProgramas().catch(() => null)
         ]);
 
+        const savedFoto = user?.foto_perfil || localStorage.getItem(`skillmatch_aprendiz_foto_${id}`);
+
         if (apRes?.data?.success && apRes.data.data) {
-          setData(apRes.data.data);
+          setData({
+            ...apRes.data.data,
+            foto_url: apRes.data.data.foto_url || apRes.data.data.foto_perfil || savedFoto || undefined,
+          });
         } else {
-          setData(mockAprendices[0]);
+          setData({
+            ...mockAprendices[0],
+            foto_url: savedFoto || mockAprendices[0].foto_url,
+          });
         }
 
         if (progRes?.data?.success && Array.isArray(progRes.data.data) && progRes.data.data.length > 0) {
           setProgramas(progRes.data.data);
         }
       } catch (error) {
-        setData(mockAprendices[0]);
+        const id = user?.aprendiz_id || 1;
+        const savedFoto = user?.foto_perfil || localStorage.getItem(`skillmatch_aprendiz_foto_${id}`);
+        setData({
+          ...mockAprendices[0],
+          foto_url: savedFoto || mockAprendices[0].foto_url,
+        });
       } finally {
         setLoading(false);
       }
@@ -86,15 +99,52 @@ export default function Perfil() {
     }
   };
 
-  const handlePhotoUpload = (e) => {
+  const handlePhotoUpload = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    // Local object URL for instant UI feedback
-    const localUrl = URL.createObjectURL(file);
-    setData(prev => ({ ...prev, foto_url: localUrl }));
-    updateUser({ foto_perfil: localUrl });
-    setToast('Foto de perfil actualizada.');
+    if (!file.type.startsWith('image/')) {
+      setToast('Por favor selecciona un archivo de imagen válido.');
+      e.target.value = '';
+      return;
+    }
+
+    if (file.size > 3 * 1024 * 1024) {
+      setToast('La imagen no debe superar los 3 MB.');
+      e.target.value = '';
+      return;
+    }
+
+    const id = user?.aprendiz_id || 1;
+
+    // Convertir a DataURL para persistencia inmediata en modo prototipo
+    const reader = new FileReader();
+    reader.onload = async () => {
+      const dataUrl = reader.result;
+      setData(prev => ({ ...prev, foto_url: dataUrl }));
+      updateUser({ foto_perfil: dataUrl });
+      localStorage.setItem(`skillmatch_aprendiz_foto_${id}`, dataUrl);
+
+      try {
+        const formData = new FormData();
+        formData.append('foto', file);
+        const res = await aprendizService.uploadFoto(id, formData);
+        const serverPath = res?.data?.foto_perfil || res?.data?.data?.foto_url;
+        if (res?.data?.success && serverPath) {
+          const apiBase = (import.meta.env.VITE_API_URL || 'http://localhost:3001/api').replace(/\/api\/?$/, '');
+          const serverUrl = serverPath.startsWith('http') ? serverPath : `${apiBase}${serverPath}`;
+          setData(prev => ({ ...prev, foto_url: serverUrl }));
+          updateUser({ foto_perfil: serverUrl });
+          localStorage.setItem(`skillmatch_aprendiz_foto_${id}`, serverUrl);
+        }
+      } catch {
+        // En modo prototipo / sin backend se mantiene la imagen guardada localmente
+      }
+
+      setToast('Foto de perfil actualizada.');
+    };
+    reader.readAsDataURL(file);
+    e.target.value = '';
   };
 
   if (loading) return <Loading fullPage={false} />;
