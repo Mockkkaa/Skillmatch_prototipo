@@ -10,7 +10,10 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     const storedUser = localStorage.getItem('skillmatch_user');
     const token = localStorage.getItem('skillmatch_token');
-    if (storedUser && token) {
+    if (token?.startsWith('mock-')) {
+      localStorage.removeItem('skillmatch_token');
+      localStorage.removeItem('skillmatch_user');
+    } else if (storedUser && token) {
       setUser(JSON.parse(storedUser));
     }
     setLoading(false);

@@ -17,12 +17,15 @@ export default function HojaVida() {
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [exportando, setExportando] = useState('');
+  const demo = localStorage.getItem('skillmatch_token')?.startsWith('mock-');
   const [toast, setToast] = useState(null);
 
   useEffect(() => {
     async function loadData() {
       try {
-        const id = user?.aprendiz_id || 1;
+        if (demo) return buildMockCv();
+        const id = user?.aprendiz_id;
         const res = await hojaVidaService.getByAprendiz(id);
         if (res.data?.success && res.data.data) {
           setData(res.data.data);
@@ -37,6 +40,7 @@ export default function HojaVida() {
     }
 
     function buildMockCv() {
+      if (!demo) return;
       const ap = mockAprendices[0];
       setData({
         ...ap,
@@ -63,16 +67,14 @@ export default function HojaVida() {
     updateData.visible = formData.get('visible') ? 1 : 0;
 
     try {
-      if (data?.id) {
+      if (!demo && data?.id) {
         await hojaVidaService.update(data.id, updateData);
       }
       setData((prev) => ({ ...prev, ...updateData }));
       setToast('Preferencias de la hoja de vida actualizadas.');
       setEditing(false);
     } catch (error) {
-      setData((prev) => ({ ...prev, ...updateData }));
-      setToast('Preferencias actualizadas (Modo Prototipo).');
-      setEditing(false);
+      setToast('No se pudo guardar. Verifica la conexión e inténtalo de nuevo.');
     } finally {
       setSaving(false);
     }
@@ -81,13 +83,25 @@ export default function HojaVida() {
   if (loading) return <Loading fullPage={false} />;
   if (!data) return <p>No se pudo cargar la hoja de vida.</p>;
 
-  const fullName = `${data.nombre || ''} ${data.apellido || ''}`.trim() || user?.nombre || 'Juan Camilo Pérez Silva';
+  const descargar = async (formato) => {
+    setExportando(formato);
+    try {
+      const { exportarHojaVida } = await import('../../utils/exportReportes');
+      await exportarHojaVida(data, formato);
+    } catch {
+      setToast('No se pudo descargar la hoja de vida.');
+    } finally {
+      setExportando('');
+    }
+  };
+
+  const fullName = `${data.nombre || ''} ${data.apellido || ''}`.trim() || user?.nombre || 'Aprendiz';
 
   return (
     <div className="animate-fade">
       {toast && (
         <div className="toast-container">
-          <Toast message={toast} type="success" onClose={() => setToast(null)} />
+          <Toast message={toast} type={toast.startsWith('No se pudo') ? 'error' : 'success'} onClose={() => setToast(null)} />
         </div>
       )}
 
@@ -100,9 +114,15 @@ export default function HojaVida() {
             Vista curricular estandarizada para postulaciones ante empresas y el SENA.
           </p>
         </div>
-        <div className="flex gap-3">
+        <div className="flex flex-wrap gap-3">
+          <Button variant="ghost" disabled={!!exportando} isLoading={exportando === 'xlsx'} onClick={() => descargar('xlsx')}>
+            Descargar Excel (.xlsx)
+          </Button>
+          <Button variant="ghost" disabled={!!exportando} isLoading={exportando === 'pdf'} onClick={() => descargar('pdf')}>
+            Descargar PDF
+          </Button>
           <Button variant="ghost" onClick={() => window.print()}>
-            🖨️ Imprimir / Guardar PDF
+            Imprimir
           </Button>
           <Button variant="primary" onClick={() => setEditing(!editing)}>
             {editing ? 'Cancelar edición' : '✏️ Editar preferencias'}
@@ -110,7 +130,7 @@ export default function HojaVida() {
         </div>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(12, 1fr)', gap: '24px' }}>
+      <div className="page-columns">
         {/* Left Side: Preferences & Skills */}
         <div style={{ gridColumn: 'span 4' }} className="cv-sidebar-column">
           <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
@@ -167,7 +187,7 @@ export default function HojaVida() {
                       <Button type="button" variant="ghost" size="sm" onClick={() => setEditing(false)}>
                         Cancelar
                       </Button>
-                      <Button type="submit" variant="primary" size="sm" loading={saving}>
+                      <Button type="submit" variant="primary" size="sm" isLoading={saving}>
                         Guardar cambios
                       </Button>
                     </div>
@@ -223,7 +243,7 @@ export default function HojaVida() {
               </div>
               <div className="card-body" style={{ padding: '20px' }}>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-                  {(data.habilidades || mockHabilidades).map((h) => (
+                  {(data.habilidades || []).map((h) => (
                     <span
                       key={h.id}
                       style={{
@@ -245,7 +265,7 @@ export default function HojaVida() {
         </div>
 
         {/* Right Side: Professional CV Preview Document */}
-        <div style={{ gridColumn: 'span 8' }} className="cv-main-column">
+        <div style={{ gridColumn: 'span 8', minWidth: 0, overflowWrap: 'anywhere' }} className="cv-main-column">
           <div
             id="cv-print-area"
             style={{
@@ -282,7 +302,7 @@ export default function HojaVida() {
                     {fullName}
                   </h2>
                   <p style={{ color: 'var(--color-secondary)', fontSize: '1.05rem', fontWeight: 600 }}>
-                    {data.programa_formacion || data.programa || 'Análisis y Desarrollo de Software (ADSO)'}
+                    {data.programa_formacion || data.programa || 'Programa sin registrar'}
                   </p>
                   <div
                     style={{
@@ -294,9 +314,9 @@ export default function HojaVida() {
                       marginTop: '12px'
                     }}
                   >
-                    <span> {data.email || data.correo || user?.email || 'juan.perez@soy.sena.edu.co'}</span>
+                    <span> {data.email || data.correo || user?.email || user?.correo}</span>
                     {data.telefono && <span> {data.telefono}</span>}
-                    <span> {data.ciudad || 'Bogotá D.C.'}</span>
+                    <span> {data.ciudad || ''}</span>
                   </div>
                 </div>
               </div>
@@ -318,8 +338,7 @@ export default function HojaVida() {
               Perfil Profesional
               </h3>
               <p style={{ color: 'var(--color-text)', lineHeight: 1.7, fontSize: '0.95rem' }}>
-                {data.perfil_profesional ||
-                  'Aprendiz SENA del programa ADSO con formación en desarrollo frontend y backend. Apasionado por construir interfaces intuitivas y limpias.'}
+                {data.perfil_profesional || 'Perfil profesional pendiente de completar.'}
               </p>
             </div>
 
@@ -340,9 +359,9 @@ export default function HojaVida() {
               </h3>
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-                {((data.formacion && data.formacion.length > 0) ? data.formacion : mockFormacion).map((f) => (
+                {(data.formacion || []).map((f) => (
                   <div
-                    key={f.id}
+                    data-cv-item="" key={f.id}
                     style={{
                       position: 'relative',
                       paddingLeft: '24px',
@@ -367,8 +386,8 @@ export default function HojaVida() {
                       {f.institucion}
                     </p>
                     <span style={{ fontSize: '0.75rem', color: 'var(--color-text-muted)' }}>
-                      {f.nivel_educativo || f.nivel || 'Tecnólogo'} •{' '}
-                      {f.fecha_inicio ? f.fecha_inicio.slice(0, 4) : '2023'} —{' '}
+                      {f.nivel_educativo || f.nivel || 'Formación'} •{' '}
+                      {f.fecha_inicio ? f.fecha_inicio.slice(0, 4) : 'Sin fecha'} —{' '}
                       {f.en_curso || f.actualmente_cursando ? 'En curso' : (f.fecha_fin ? f.fecha_fin.slice(0, 4) : 'Finalizado')}
                     </span>
                     {f.descripcion && (
@@ -398,9 +417,9 @@ export default function HojaVida() {
               </h3>
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-                {((data.experiencias && data.experiencias.length > 0) ? data.experiencias : mockExperiencia).map((e) => (
+                {(data.experiencias || []).map((e) => (
                   <div
-                    key={e.id}
+                    data-cv-item="" key={e.id}
                     style={{
                       position: 'relative',
                       paddingLeft: '24px',
@@ -425,8 +444,8 @@ export default function HojaVida() {
                       {e.empresa}
                     </p>
                     <span style={{ fontSize: '0.75rem', color: 'var(--color-text-muted)' }}>
-                      {e.fecha_inicio ? e.fecha_inicio.slice(0, 7) : '2024-02'} —{' '}
-                      {e.actualmente_trabaja || e.en_curso ? 'Presente' : (e.fecha_fin ? e.fecha_fin.slice(0, 7) : '2024-11')}
+                      {e.fecha_inicio ? e.fecha_inicio.slice(0, 7) : 'Sin fecha'} —{' '}
+                      {e.actualmente_trabaja || e.en_curso ? 'Presente' : (e.fecha_fin ? e.fecha_fin.slice(0, 7) : 'Sin fecha')}
                     </span>
                     {e.descripcion && (
                       <p style={{ fontSize: '0.85rem', color: 'var(--color-text)', marginTop: '6px', lineHeight: 1.5 }}>

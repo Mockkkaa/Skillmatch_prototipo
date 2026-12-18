@@ -5,7 +5,7 @@ import { useAuth } from '../../context/AuthContext';
 import Input from '../../components/common/Input';
 import Button from '../../components/common/Button';
 import Alert from '../../components/common/Alert';
-import { mockUsuarios } from '../../data/mockData';
+import { getDashboardPath } from '../../routes/ProtectedRoute';
 
 export default function Login() {
   const [error, setError] = useState('');
@@ -14,114 +14,43 @@ export default function Login() {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const handleDemoLogin = async (role) => {
+  const iniciarSesion = async (solicitud, rapido = false) => {
     setError('');
     setIsLoading(true);
-
-    const creds = {
-      aprendiz: { correo: 'santiago.r@misena.edu.co', contrasena: 'Aprendiz2024!' },
-      empresa: { correo: 'contacto@techcorp.co', contrasena: 'Empresa2024!' },
-      admin: { correo: 'admin@skillmatch.co', contrasena: 'Admin2024!' },
-      funcionario: { correo: 'funcionario@sena.edu.co', contrasena: 'Funcionario2024!' }
-    };
-
     try {
-      const targetCreds = creds[role];
-      const response = await authService.login(targetCreds, { timeout: 1500 });
-      if (response.data.success) {
-        login(response.data.token, response.data.user);
-        if (role === 'admin' || role === 'funcionario') navigate('/admin');
-        else if (role === 'empresa') navigate('/empresa');
-        else navigate('/dashboard');
-        return;
-      }
-    } catch (err) {
-      // Offline fallback if API or DB is unreachable
-      let demoUser;
-      if (role === 'aprendiz') {
-        demoUser = {
-          id: 5,
-          nombre: 'Santiago Ramírez',
-          email: 'santiago.r@misena.edu.co',
-          rol: 'APRENDIZ',
-          aprendiz_id: 1
-        };
-        login('mock-jwt-token-aprendiz', demoUser);
-        navigate('/dashboard');
-      } else if (role === 'empresa') {
-        demoUser = {
-          id: 10,
-          nombre: 'TechCorp Colombia SAS',
-          email: 'contacto@techcorp.co',
-          rol: 'EMPRESA',
-          empresa_id: 1
-        };
-        login('mock-jwt-token-empresa', demoUser);
-        navigate('/empresa');
-      } else if (role === 'admin') {
-        demoUser = {
-          id: 1,
-          nombre: 'Carlos Mendoza',
-          email: 'admin@skillmatch.co',
-          rol: 'ADMINISTRADOR'
-        };
-        login('mock-jwt-token-admin', demoUser);
-        navigate('/admin');
-      } else if (role === 'funcionario') {
-        demoUser = {
-          id: 2,
-          nombre: 'Laura Gómez',
-          email: 'funcionario@sena.edu.co',
-          rol: 'FUNCIONARIO'
-        };
-        login('mock-jwt-token-funcionario', demoUser);
-        navigate('/admin');
+      const { data } = await solicitud();
+      if (!data.success || !data.token || !data.user?.rol) throw new Error('Respuesta inválida');
+      login(data.token, data.user);
+      const from = location.state?.from?.pathname;
+      navigate(!rapido && from && from !== '/login' ? from : getDashboardPath(data.user.rol), { replace: true });
+    } catch (error) {
+      const status = error.response?.status;
+      if (!status || status >= 500) {
+        setError('No se pudo iniciar sesión. Verifica el servidor, la base de datos y la configuración de acceso.');
+      } else if (rapido && status === 401) {
+        setError('La cuenta de acceso rápido no está disponible. Verifica sus credenciales o inicia sesión manualmente.');
+      } else {
+        setError(error.response.data?.message || 'No se pudo iniciar sesión.');
       }
     } finally {
       setIsLoading(false);
     }
   };
 
+  const accesoRapido = rol => iniciarSesion(() => authService.accesoRapido(rol), true);
+
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setError('');
-    setIsLoading(true);
 
     const formData = new FormData(e.target);
     const data = Object.fromEntries(formData);
 
     if (!data.correo || !data.contrasena) {
       setError('Por favor completa todos los campos.');
-      setIsLoading(false);
       return;
     }
 
-    try {
-      const response = await authService.login(data);
-      if (response.data.success) {
-        login(response.data.token, response.data.user);
-
-        const from = location.state?.from?.pathname;
-        if (from && from !== '/login') {
-          navigate(from, { replace: true });
-        } else {
-          const role = response.data.user.rol?.toUpperCase();
-          if (role === 'ADMINISTRADOR' || role === 'ADMIN' || role === 'FUNCIONARIO') navigate('/admin');
-          else if (role === 'EMPRESA') navigate('/empresa');
-          else navigate('/dashboard');
-        }
-      }
-    } catch (err) {
-      // If backend is not running or failed, inform user and allow demo login
-      const isConnectionError = !err.response || err.code === 'ERR_NETWORK';
-      if (isConnectionError) {
-        setError('El servidor backend no está respondiendo. Puedes usar los accesos rápidos de demostración abajo.');
-      } else {
-        setError(err.response?.data?.message || 'Credenciales incorrectas. Intenta nuevamente.');
-      }
-    } finally {
-      setIsLoading(false);
-    }
+    await iniciarSesion(() => authService.login(data));
   };
 
   return (
@@ -154,7 +83,7 @@ export default function Login() {
         </div>
       </form>
 
-      {/* Quick Demo Access for evaluation */}
+      {import.meta.env.DEV && (
       <div
         style={{
           marginTop: '24px',
@@ -175,44 +104,45 @@ export default function Login() {
             letterSpacing: '0.05em'
           }}
         >
-          Acceso Rápido de Prueba (Modo Prototipo)
+          Acceso rápido · Red local
         </p>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '8px' }}>
+        <div className="quick-login-grid">
           <button
             type="button"
             className="btn btn-ghost btn-sm"
-            onClick={() => handleDemoLogin('aprendiz')}
-            style={{ fontSize: '12px', padding: '8px 6px' }}
+            disabled={isLoading}
+            onClick={() => accesoRapido('APRENDIZ')}
           >
             👨‍🎓 Aprendiz
           </button>
           <button
             type="button"
             className="btn btn-ghost btn-sm"
-            onClick={() => handleDemoLogin('empresa')}
-            style={{ fontSize: '12px', padding: '8px 6px' }}
+            disabled={isLoading}
+            onClick={() => accesoRapido('EMPRESA')}
           >
             🏢 Empresa
           </button>
           <button
             type="button"
             className="btn btn-ghost btn-sm"
-            onClick={() => handleDemoLogin('funcionario')}
-            style={{ fontSize: '12px', padding: '8px 6px' }}
+            disabled={isLoading}
+            onClick={() => accesoRapido('FUNCIONARIO')}
           >
-            🏛️ Funcionario
+            🏛️ Funcionario SENA APE
           </button>
           <button
             type="button"
             className="btn btn-ghost btn-sm"
-            onClick={() => handleDemoLogin('admin')}
-            style={{ fontSize: '12px', padding: '8px 6px' }}
+            disabled={isLoading}
+            onClick={() => accesoRapido('ADMINISTRADOR')}
           >
             ⚙️ Admin
           </button>
         </div>
       </div>
 
+      )}
       <div className="auth-links">
         <p>¿Aún no tienes cuenta en SKILLMATCH?</p>
         <div className="flex justify-center gap-4 mt-2">

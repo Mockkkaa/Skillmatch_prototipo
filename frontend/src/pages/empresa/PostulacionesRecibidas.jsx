@@ -118,7 +118,7 @@ export default function PostulacionesRecibidas() {
         <div
           style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))',
             gap: '18px',
             alignItems: 'start'
           }}
@@ -233,7 +233,7 @@ export default function PostulacionesRecibidas() {
             return (
               <Card key={post.id} className="card-interactive" style={{ padding: '24px' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '20px' }}>
-                  <div style={{ display: 'flex', gap: '16px', flex: 1, minWidth: '300px' }}>
+                  <div style={{ display: 'flex', gap: '16px', flex: 1, minWidth: 'min(100%, 300px)' }}>
                     <Avatar
                       name={nombre}
                       size="lg"

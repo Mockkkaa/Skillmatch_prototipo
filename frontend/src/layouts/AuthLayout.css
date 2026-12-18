@@ -66,3 +66,27 @@
     border: none;
   }
 }
+
+.quick-login-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.quick-login-grid .btn {
+  min-height: 48px;
+  padding: 8px 6px;
+  white-space: normal;
+  line-height: 1.35;
+  font-size: 0.875rem;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+@media (max-width: 480px) {
+  .auth-layout { min-height: 100dvh; padding: 12px; }
+  .auth-container { min-width: 0; padding: 16px 4px; }
+  .auth-links .flex { flex-wrap: wrap; gap: 8px; }
+  .auth-header { margin-bottom: 18px; }
+  .auth-layout .auth-theme-toggle { top: 8px; right: 8px; }
+}

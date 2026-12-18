@@ -27,6 +27,8 @@ export default function Perfil() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [toast, setToast] = useState(null);
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const demo = localStorage.getItem('skillmatch_token')?.startsWith('mock-');
   const fileInputRef = useRef(null);
 
   useEffect(() => {
@@ -43,12 +45,12 @@ export default function Perfil() {
         if (apRes?.data?.success && apRes.data.data) {
           setData({
             ...apRes.data.data,
-            foto_url: apRes.data.data.foto_url || apRes.data.data.foto_perfil || savedFoto || undefined,
+            foto_url: demo ? savedFoto : apRes.data.data.foto_perfil,
           });
         } else {
           setData({
             ...mockAprendices[0],
-            foto_url: savedFoto || mockAprendices[0].foto_url,
+            foto_url: savedFoto,
           });
         }
 
@@ -60,7 +62,7 @@ export default function Perfil() {
         const savedFoto = user?.foto_perfil || localStorage.getItem(`skillmatch_aprendiz_foto_${id}`);
         setData({
           ...mockAprendices[0],
-          foto_url: savedFoto || mockAprendices[0].foto_url,
+          foto_url: savedFoto,
         });
       } finally {
         setLoading(false);
@@ -117,34 +119,50 @@ export default function Perfil() {
 
     const id = user?.aprendiz_id || 1;
 
-    // Convertir a DataURL para persistencia inmediata en modo prototipo
-    const reader = new FileReader();
-    reader.onload = async () => {
-      const dataUrl = reader.result;
-      setData(prev => ({ ...prev, foto_url: dataUrl }));
-      updateUser({ foto_perfil: dataUrl });
-      localStorage.setItem(`skillmatch_aprendiz_foto_${id}`, dataUrl);
-
-      try {
+    e.target.value = '';
+    setPhotoBusy(true);
+    try {
+      let url;
+      if (demo) {
+        url = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
+        localStorage.setItem('skillmatch_aprendiz_foto_' + id, url);
+      } else {
         const formData = new FormData();
         formData.append('foto', file);
         const res = await aprendizService.uploadFoto(id, formData);
-        const serverPath = res?.data?.foto_perfil || res?.data?.data?.foto_url;
-        if (res?.data?.success && serverPath) {
-          const apiBase = (import.meta.env.VITE_API_URL || 'http://localhost:3001/api').replace(/\/api\/?$/, '');
-          const serverUrl = serverPath.startsWith('http') ? serverPath : `${apiBase}${serverPath}`;
-          setData(prev => ({ ...prev, foto_url: serverUrl }));
-          updateUser({ foto_perfil: serverUrl });
-          localStorage.setItem(`skillmatch_aprendiz_foto_${id}`, serverUrl);
-        }
-      } catch {
-        // En modo prototipo / sin backend se mantiene la imagen guardada localmente
+        url = res.data.foto_perfil;
+        if (!url) throw new Error();
+        localStorage.removeItem('skillmatch_aprendiz_foto_' + id);
       }
-
+      updateUser({ foto_perfil: url });
+      setData(prev => ({ ...prev, foto_url: url }));
       setToast('Foto de perfil actualizada.');
-    };
-    reader.readAsDataURL(file);
-    e.target.value = '';
+    } catch {
+      setToast('No se pudo guardar la foto. Intenta de nuevo.');
+    } finally {
+      setPhotoBusy(false);
+    }
+  };
+
+  const quitarFoto = async () => {
+    if (!window.confirm('¿Quieres quitar tu foto de perfil?')) return;
+    setPhotoBusy(true);
+    try {
+      if (!demo) await aprendizService.eliminarFoto(user.aprendiz_id);
+      localStorage.removeItem('skillmatch_aprendiz_foto_' + (user.aprendiz_id || 1));
+      updateUser({ foto_perfil: null });
+      setData(prev => ({ ...prev, foto_perfil: null, foto_url: null }));
+      setToast('Foto de perfil eliminada.');
+    } catch {
+      setToast('No se pudo quitar la foto. Intenta de nuevo.');
+    } finally {
+      setPhotoBusy(false);
+    }
   };
 
   if (loading) return <Loading fullPage={false} />;
@@ -156,7 +174,7 @@ export default function Perfil() {
     <div className="animate-fade">
       {toast && (
         <div className="toast-container">
-          <Toast message={toast} type="success" onClose={() => setToast(null)} />
+          <Toast message={toast} type={toast.startsWith('No se pudo') ? 'error' : 'success'} onClose={() => setToast(null)} />
         </div>
       )}
 
@@ -169,7 +187,7 @@ export default function Perfil() {
         </p>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(12, 1fr)', gap: '24px' }}>
+      <div className="page-columns">
         {/* Left Column: Avatar & Summary */}
         <div style={{ gridColumn: 'span 4' }} className="profile-side-column">
           <Card style={{ position: 'sticky', top: '90px' }}>
@@ -194,11 +212,17 @@ export default function Perfil() {
               <Button
                 variant="ghost"
                 size="sm"
+                disabled={photoBusy}
                 onClick={() => fileInputRef.current?.click()}
                 className="mb-4"
               >
-                📷 Cambiar fotografía
+                📷 {data.foto_url ? 'Cambiar fotografía' : 'Subir fotografía'}
               </Button>
+              {data.foto_url && (
+                <Button variant="danger" size="sm" className="mb-4" disabled={photoBusy} onClick={quitarFoto}>
+                  Quitar foto
+                </Button>
+              )}
 
               <h3 style={{ fontSize: '1.15rem', fontWeight: 700, color: 'var(--color-navy)' }}>
                 {fullName}
@@ -348,7 +372,7 @@ export default function Perfil() {
                 </FormSection>
 
                 <div className="flex justify-end gap-3 mt-4">
-                  <Button type="submit" variant="primary" size="lg" loading={saving}>
+                  <Button type="submit" variant="primary" size="lg" isLoading={saving}>
                     Guardar cambios
                   </Button>
                 </div>

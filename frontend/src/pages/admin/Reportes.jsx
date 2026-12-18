@@ -7,9 +7,8 @@ import Select from '../../components/common/Select';
 import Input from '../../components/common/Input';
 import Badge from '../../components/common/Badge';
 import Toast from '../../components/common/Toast';
-import { mockAdminStats, mockReportes } from '../../data/mockData';
+import { indicadores } from '../../utils/indicadores';
 import { useTheme } from '../../context/ThemeContext';
-import { exportarExcel, exportarPDF } from '../../utils/exportReportes';
 
 // --- Chart.js ---
 import {
@@ -46,46 +45,42 @@ export default function ReportesAdmin() {
   const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(true);
   const [tipoReporte, setTipoReporte] = useState('postulaciones_programa');
-  const [fechaInicio, setFechaInicio] = useState('2025-01-01');
-  const [fechaFin, setFechaFin] = useState('2025-03-30');
+  const hoy = new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Bogota' }).format();
+  const [fechaInicio, setFechaInicio] = useState(hoy.slice(0, 4) + '-01-01');
+  const [fechaFin, setFechaFin] = useState(hoy);
   const [generando, setGenerando] = useState(false);
   const [exportandoExcel, setExportandoExcel] = useState(false);
   const [exportandoPDF, setExportandoPDF] = useState(false);
-  const [reporteGenerado, setReporteGenerado] = useState(true);
+  const [consulta, setConsulta] = useState({ inicio: fechaInicio, fin: fechaFin, tipo: tipoReporte });
   const [toast, setToast] = useState(null);
 
   useEffect(() => {
-    async function loadReportes() {
+    let activo = true;
+    async function cargar() {
       try {
-        const res = await reporteService.get();
-        if (res.data?.success && res.data.data) {
-          setStats(res.data.data);
-        } else {
-          setStats(mockAdminStats);
-        }
-      } catch (error) {
-        setStats(mockAdminStats);
+        const respuesta = (await reporteService.periodo(consulta)).data;
+        if (activo) setStats(indicadores(respuesta));
+      } catch {
+        if (activo) setStats(null);
       } finally {
-        setLoading(false);
+        if (activo) { setLoading(false); setGenerando(false); }
       }
     }
-    loadReportes();
-  }, []);
+    cargar();
+    return () => { activo = false; };
+  }, [consulta]);
 
-  const handleGenerarReporte = (e) => {
+  const handleGenerarReporte = e => {
     e.preventDefault();
     setGenerando(true);
-    setTimeout(() => {
-      setGenerando(false);
-      setReporteGenerado(true);
-      setToast('Informe consolidado generado exitosamente.');
-    }, 400);
+    setConsulta({ inicio: fechaInicio, fin: fechaFin, tipo: tipoReporte });
   };
 
   if (loading) return <Loading fullPage={false} />;
-
-  const s = stats || mockAdminStats;
-  const programas = s.aprendicesPorPrograma || mockAdminStats.aprendicesPorPrograma;
+  if (!stats) return <p role="alert">No se pudo cargar el informe. <Button onClick={() => setConsulta({ ...consulta })}>Reintentar</Button></p>;
+  const reporteGenerado = !generando && consulta.inicio === fechaInicio && consulta.fin === fechaFin && consulta.tipo === tipoReporte;
+  const s = stats;
+  const programas = s.grupos;
 
   // ============================================================
   // Datos para las gráficas
@@ -110,13 +105,13 @@ export default function ReportesAdmin() {
   const chartGridColor = isDark ? '#2A4228' : '#f1f5f9';
   const chartSurfaceColor = isDark ? '#152214' : '#FFFFFF';
 
-  // --- 1. DONA: Tasa de Efectividad en Prácticas ---
-  const tasaStr = s.tasaColocacion || '78.4%';
+  // --- 1. DONA: Tasa de preselección ---
+  const tasaStr = s.tasaPreseleccion;
   const tasaNum = parseFloat(tasaStr);
   const tasaRestante = 100 - tasaNum;
 
   const doughnutData = {
-    labels: ['Efectividad', 'Sin colocar'],
+    labels: ['Preselección', 'Otros estados'],
     datasets: [
       {
         data: [tasaNum, tasaRestante],
@@ -152,7 +147,7 @@ export default function ReportesAdmin() {
 
   // --- 2. BARRAS: Postulaciones Gestionadas (por programa) ---
   const programaLabels = programas.map((p) => p.programa || p.nombre);
-  const programaCantidades = programas.map((p) => Math.round((p.cantidad || p.total) * 1.8));
+  const programaCantidades = programas.map((p) => p.postulaciones);
 
   const barData = {
     labels: programaLabels,
@@ -218,12 +213,9 @@ export default function ReportesAdmin() {
   };
 
   // --- 3. PUNTOS (scatter/line): Promedio de Candidatos por Vacante ---
-  // Usar postulacionesPorMes o generar datos con los programas
-  const meses = s.postulacionesPorMes || mockAdminStats.postulacionesPorMes;
-  const vacantesActivas = s.vacantes_activas || s.vacantesActivas || mockAdminStats.vacantesActivas || 64;
-
+  const meses = s.meses;
   const promedioLabels = meses.map((m) => m.mes);
-  const promedioDatos = meses.map((m) => parseFloat((m.total / (vacantesActivas / meses.length)).toFixed(1)));
+  const promedioDatos = meses.map((m) => parseFloat((m.total / m.vacantes).toFixed(1)));
 
   const lineData = {
     labels: promedioLabels,
@@ -294,7 +286,7 @@ export default function ReportesAdmin() {
     <div className="animate-fade">
       {toast && (
         <div className="toast-container">
-          <Toast message={toast} type="success" onClose={() => setToast(null)} />
+          <Toast message={toast} type={toast.startsWith('No se pudo') ? 'error' : 'success'} onClose={() => setToast(null)} />
         </div>
       )}
 
@@ -304,16 +296,17 @@ export default function ReportesAdmin() {
             Métricas e Indicadores de Empleabilidad
           </h1>
           <p style={{ color: 'var(--color-text-secondary)', marginTop: '4px' }}>
-            Generación de reportes estadísticos para seguimiento de metas APE y colocación laboral SENA.
+            El período corresponde a la fecha de postulación. El promedio incluye las vacantes con postulaciones.
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button
             variant="secondary"
-            isLoading={exportandoExcel}
+            disabled={!reporteGenerado} isLoading={exportandoExcel}
             onClick={async () => {
               try {
                 setExportandoExcel(true);
+                const { exportarExcel } = await import('../../utils/exportReportes');
                 await exportarExcel({
                   programas,
                   stats: s,
@@ -322,6 +315,8 @@ export default function ReportesAdmin() {
                   fechaFin,
                 });
                 setToast('Reporte Excel (.xlsx) descargado con plantilla institucional.');
+              } catch {
+                setToast('No se pudo descargar el informe.');
               } finally {
                 setExportandoExcel(false);
               }
@@ -331,11 +326,12 @@ export default function ReportesAdmin() {
           </Button>
           <Button
             variant="primary"
-            isLoading={exportandoPDF}
-            onClick={() => {
+            disabled={!reporteGenerado} isLoading={exportandoPDF}
+            onClick={async () => {
               try {
                 setExportandoPDF(true);
-                exportarPDF({
+                const { exportarPDF } = await import('../../utils/exportReportes');
+                await exportarPDF({
                   programas,
                   stats: s,
                   tipoReporte,
@@ -343,6 +339,8 @@ export default function ReportesAdmin() {
                   fechaFin,
                 });
                 setToast('Informe PDF descargado correctamente.');
+              } catch {
+                setToast('No se pudo descargar el informe.');
               } finally {
                 setExportandoPDF(false);
               }
@@ -356,23 +354,23 @@ export default function ReportesAdmin() {
       {/* Filter and Report Generator Bar */}
       <Card className="mb-8">
         <div className="card-body" style={{ padding: '24px' }}>
-          <form onSubmit={handleGenerarReporte} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '16px', alignItems: 'flex-end' }}>
+          <form onSubmit={handleGenerarReporte} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))', gap: '16px', alignItems: 'flex-end' }}>
             <Select
               label="Tipo de informe consolidado"
-              name="tipo"
+              name="tipo" required
               value={tipoReporte}
               onChange={(e) => setTipoReporte(e.target.value)}
               options={[
                 { value: 'postulaciones_programa', label: 'Postulaciones por Programa SENA' },
-                { value: 'empresas_vacantes', label: 'Empresas y Vacantes Habilitadas' },
-                { value: 'tasa_colocacion', label: 'Efectividad y Contrataciones' }
+                { value: 'empresas_vacantes', label: 'Postulaciones por empresa' },
+                { value: 'vacantes', label: 'Postulaciones por vacante' }
               ]}
             />
 
             <Input
               label="Fecha Desde"
               type="date"
-              name="fechaInicio"
+              name="fechaInicio" required max={fechaFin}
               value={fechaInicio}
               onChange={(e) => setFechaInicio(e.target.value)}
             />
@@ -380,28 +378,30 @@ export default function ReportesAdmin() {
             <Input
               label="Fecha Hasta"
               type="date"
-              name="fechaFin"
+              name="fechaFin" required min={fechaInicio}
               value={fechaFin}
               onChange={(e) => setFechaFin(e.target.value)}
             />
 
-            <Button type="submit" variant="primary" loading={generando}>
+            <Button type="submit" variant="primary" isLoading={generando}>
               Generar informe
             </Button>
           </form>
         </div>
       </Card>
 
+      {!reporteGenerado && <p role="status">Genera el informe para aplicar los filtros antes de descargar.</p>}
+      {reporteGenerado && <>
       {/* ===== GRÁFICAS CON CHART.JS ===== */}
       <div
         style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 340px), 1fr))',
           gap: '24px',
           marginBottom: '32px',
         }}
       >
-        {/* GRÁFICA DONA - Tasa de Efectividad */}
+        {/* GRÁFICA DONA - Tasa de Preselección */}
         <Card>
           <div className="card-header" style={{ borderBottom: '1px solid var(--color-border-light)' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
@@ -421,10 +421,10 @@ export default function ReportesAdmin() {
               </span>
               <div>
                 <h3 style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--color-navy)', margin: 0 }}>
-                  Tasa de Efectividad en Prácticas
+                  Tasa de preselección
                 </h3>
                 <p style={{ fontSize: '0.8rem', color: 'var(--color-text-muted)', margin: 0 }}>
-                  Porcentaje de aprendices colocados
+                  Postulaciones actualmente preseleccionadas
                 </p>
               </div>
             </div>
@@ -455,7 +455,7 @@ export default function ReportesAdmin() {
                 </span>
                 <br />
                 <span style={{ fontSize: '0.75rem', color: 'var(--color-text-muted)', fontWeight: 500 }}>
-                  Efectividad
+                  Preselección
                 </span>
               </div>
             </div>
@@ -485,7 +485,7 @@ export default function ReportesAdmin() {
                   Postulaciones Gestionadas
                 </h3>
                 <p style={{ fontSize: '0.8rem', color: 'var(--color-text-muted)', margin: 0 }}>
-                  Total: {s.postulacionesTotales || s.total_postulaciones || 3890} postulaciones por programa
+                  Total: {s.total_postulaciones} postulaciones del período
                 </p>
               </div>
             </div>
@@ -538,15 +538,15 @@ export default function ReportesAdmin() {
         <Card className="stat-card">
           <div className="stat-icon stat-icon-green">📊</div>
           <div>
-            <div className="stat-value">{s.tasaColocacion || '78.4%'}</div>
-            <div className="stat-label">Tasa de Efectividad en Prácticas</div>
+            <div className="stat-value">{s.tasaPreseleccion}</div>
+            <div className="stat-label">Tasa de preselección</div>
           </div>
         </Card>
 
         <Card className="stat-card">
           <div className="stat-icon stat-icon-blue">👥</div>
           <div>
-            <div className="stat-value">{s.postulacionesTotales || s.total_postulaciones || 3890}</div>
+            <div className="stat-value">{s.total_postulaciones}</div>
             <div className="stat-label">Postulaciones Gestionadas</div>
           </div>
         </Card>
@@ -555,15 +555,16 @@ export default function ReportesAdmin() {
           <div className="stat-icon stat-icon-purple">⚡</div>
           <div>
             <div className="stat-value">
-              {s.vacantes_activas
-                ? (s.total_postulaciones / s.vacantes_activas).toFixed(1)
-                : '5.2'}
+              {s.vacantes_con_postulaciones
+                ? (s.total_postulaciones / s.vacantes_con_postulaciones).toFixed(1)
+                : '0.0'}
             </div>
             <div className="stat-label">Promedio de Candidatos / Vacante</div>
           </div>
         </Card>
       </div>
 
+      </>}
       {/* Report Results Table */}
       {reporteGenerado && (
         <Card id="reporte-print-area">
@@ -578,11 +579,11 @@ export default function ReportesAdmin() {
               <table className="table">
                 <thead>
                   <tr>
-                    <th>Programa de Formación SENA</th>
-                    <th>Aprendices Inscritos</th>
+                    <th>Grupo</th>
+                    <th>Aprendices</th>
                     <th>Postulaciones Registradas</th>
-                    <th>Tasa de Vinculación</th>
-                    <th>Estado de Cumplimiento</th>
+                    <th>Preselección</th>
+                    <th>Preselecciones</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -593,19 +594,19 @@ export default function ReportesAdmin() {
                       </td>
                       <td>{prog.cantidad || prog.total} aprendices</td>
                       <td style={{ fontWeight: 600, color: 'var(--color-primary)' }}>
-                        {Math.round((prog.cantidad || prog.total) * 1.8)} postulaciones
+                        {prog.postulaciones} postulaciones
                       </td>
                       <td>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                           <div className="progress-bar" style={{ width: '80px', height: '6px' }}>
-                            <div className="progress-fill" style={{ width: `${80 - idx * 5}%` }}></div>
+                            <div className="progress-fill" style={{ width: `${prog.tasa}%` }}></div>
                           </div>
-                          <span style={{ fontSize: '0.8rem', fontWeight: 600 }}>{80 - idx * 5}%</span>
+                          <span style={{ fontSize: '0.8rem', fontWeight: 600 }}>{prog.tasa}%</span>
                         </div>
                       </td>
                       <td>
-                        <Badge variant={idx < 3 ? 'success' : 'warning'}>
-                          {idx < 3 ? 'Meta Superada' : 'En Seguimiento'}
+                        <Badge variant={prog.preselecciones > 0 ? 'success' : 'warning'}>
+                          {prog.preselecciones}
                         </Badge>
                       </td>
                     </tr>

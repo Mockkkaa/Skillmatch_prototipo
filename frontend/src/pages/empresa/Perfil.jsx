@@ -82,7 +82,7 @@ export default function PerfilEmpresa() {
         </p>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(12, 1fr)', gap: '24px' }}>
+      <div className="page-columns">
         <div style={{ gridColumn: 'span 4' }} className="empresa-profile-side">
           <Card style={{ position: 'sticky', top: '90px' }}>
             <div className="card-body flex flex-col items-center text-center p-6">
@@ -261,7 +261,7 @@ export default function PerfilEmpresa() {
                 </FormSection>
 
                 <div className="flex justify-end mt-2">
-                  <Button type="submit" variant="primary" size="lg" loading={saving}>
+                  <Button type="submit" variant="primary" size="lg" isLoading={saving}>
                     Guardar datos de la empresa
                   </Button>
                 </div>

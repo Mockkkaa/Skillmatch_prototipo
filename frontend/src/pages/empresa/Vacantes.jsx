@@ -133,13 +133,13 @@ export default function Vacantes() {
       ) : (
         <div className="flex flex-col gap-4">
           {vacantes.map((vac) => {
-            const isAbierta = vac.estado === 'ABIERTA' || vac.estado === 'Publicada';
+            const isAbierta = ['ABIERTA', 'PUBLICADA'].includes(vac.estado?.toUpperCase());
             const title = vac.titulo || vac.cargo;
             return (
               <Card key={vac.id} className="card-interactive" style={{ padding: '24px' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '16px' }}>
-                  <div style={{ flex: 1, minWidth: '280px' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
+                  <div style={{ flex: 1, minWidth: 'min(100%, 280px)' }}>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
                       <Badge variant={isAbierta ? 'success' : 'gray'}>
                         {isAbierta ? 'Publicada' : 'Cerrada'}
                       </Badge>

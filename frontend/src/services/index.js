@@ -2,6 +2,7 @@ import api from './api';
 
 export const authService = {
   register: (data) => api.post('/auth/register', data),
+  accesoRapido: rol => api.post('/auth/acceso-rapido', { rol }),
   login: (data, config) => api.post('/auth/login', data, config),
   me: () => api.get('/auth/me'),
 };
@@ -9,6 +10,7 @@ export const authService = {
 export const aprendizService = {
   get: (id) => api.get(`/aprendices/${id}`),
   update: (id, data) => api.put(`/aprendices/${id}`, data),
+  eliminarFoto: (id) => api.delete(`/aprendices/${id}/foto`),
   uploadFoto: (id, formData) => api.post(`/aprendices/${id}/foto`, formData, {
     headers: { 'Content-Type': 'multipart/form-data' },
   }),
@@ -74,5 +76,6 @@ export const userService = {
 };
 
 export const reporteService = {
+  periodo: params => api.get('/reportes/periodo', { params }),
   get: () => api.get('/reportes'),
 };

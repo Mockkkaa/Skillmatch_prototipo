@@ -113,6 +113,9 @@ const login = async (req, res, next) => {
 
     const user = rows[0];
 
+    if (req.quickRole && user.rol !== req.quickRole) {
+      return res.status(403).json({ message: 'La cuenta configurada no corresponde al rol solicitado.' });
+    }
     if (!user.activo) {
       return res.status(401).json({ success: false, message: 'Tu cuenta está inactiva. Contacta al administrador.' });
     }

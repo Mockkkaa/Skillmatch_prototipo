@@ -85,7 +85,7 @@ export default function DashboardAdmin() {
       </div>
 
       {/* Grid for Quick Actions & System Info */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(12, 1fr)', gap: '24px' }}>
+      <div className="page-columns">
         <div style={{ gridColumn: 'span 8' }} className="admin-actions-col">
           <Card>
             <div className="card-header">
@@ -94,7 +94,7 @@ export default function DashboardAdmin() {
               </h3>
             </div>
             <div className="card-body" style={{ padding: '24px' }}>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '16px' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 175px), 1fr))', gap: '16px' }}>
                 <Link
                   to="/admin/usuarios"
                   className="card card-interactive"

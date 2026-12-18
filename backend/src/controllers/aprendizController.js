@@ -73,11 +73,11 @@ const updateAprendiz = async (req, res, next) => {
 };
 
 /**
- * POST /api/aprendices/:id/foto
+ * POST / DELETE /api/aprendices/:id/foto
  */
-const uploadFoto = async (req, res, next) => {
+const actualizarFoto = async (req, res, next) => {
   try {
-    if (!req.file) return res.status(400).json({ success: false, message: 'No se recibió ningún archivo' });
+    if (req.method !== 'DELETE' && !req.file) return res.status(400).json({ success: false, message: 'No se recibió ningún archivo' });
 
     const { id } = req.params;
     const [ap] = await pool.query('SELECT usuario_id FROM aprendices WHERE id = ?', [id]);
@@ -86,17 +86,29 @@ const uploadFoto = async (req, res, next) => {
       return res.status(403).json({ success: false, message: 'No tienes permiso' });
     }
 
-    // Delete old photo if exists
-    const [user] = await pool.query('SELECT foto_perfil FROM usuarios WHERE id = ?', [ap[0].usuario_id]);
-    if (user[0]?.foto_perfil) {
-      const oldPath = path.join(process.cwd(), user[0].foto_perfil);
-      if (fs.existsSync(oldPath)) fs.unlinkSync(oldPath);
+    const fotoUrl = req.method === 'DELETE' ? null : '/uploads/photos/' + req.file.filename;
+    const conn = await pool.getConnection();
+    let anterior;
+    try {
+      await conn.beginTransaction();
+      const [users] = await conn.query('SELECT foto_perfil FROM usuarios WHERE id = ? FOR UPDATE', [ap[0].usuario_id]);
+      anterior = users[0].foto_perfil;
+      await conn.query('UPDATE usuarios SET foto_perfil = ? WHERE id = ?', [fotoUrl, ap[0].usuario_id]);
+      await updateProfileCompletion(conn, id);
+      await conn.commit();
+    } catch (error) {
+      await conn.rollback();
+      throw error;
+    } finally {
+      conn.release();
     }
 
-    const fotoUrl = `/uploads/photos/${req.file.filename}`;
-    await pool.query('UPDATE usuarios SET foto_perfil = ? WHERE id = ?', [fotoUrl, ap[0].usuario_id]);
-
-    res.json({ success: true, message: 'Foto de perfil actualizada.', foto_perfil: fotoUrl });
+    if (anterior !== fotoUrl && /^\/uploads\/photos\/user_\d+_\d+\.(jpe?g|png|webp)$/i.test(anterior)) {
+      await fs.promises.unlink(path.join(process.cwd(), anterior)).catch(error => {
+        if (error.code !== 'ENOENT') console.warn('No se pudo borrar la foto anterior', error.code);
+      });
+    }
+    res.json({ success: true, foto_perfil: fotoUrl, message: fotoUrl ? 'Foto actualizada.' : 'Foto eliminada.' });
   } catch (error) {
     next(error);
   }
@@ -126,4 +138,4 @@ async function updateProfileCompletion(conn, aprendizId) {
   await conn.query('UPDATE hojas_vida SET porcentaje_completado = ? WHERE aprendiz_id = ?', [Math.min(score, 100), aprendizId]);
 }
 
-module.exports = { getAprendiz, updateAprendiz, uploadFoto };
+module.exports = { getAprendiz, updateAprendiz, actualizarFoto };

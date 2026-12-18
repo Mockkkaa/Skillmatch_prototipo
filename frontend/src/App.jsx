@@ -164,6 +164,11 @@ function App() {
                 <DashboardLayout><DashboardFuncionario /></DashboardLayout>
               </ProtectedRoute>
             } />
+            <Route path="/funcionario/reportes" element={
+              <ProtectedRoute roles={['FUNCIONARIO']}>
+                <DashboardLayout><ReportesAdmin /></DashboardLayout>
+              </ProtectedRoute>
+            } />
             <Route path="/funcionario/*" element={
               <ProtectedRoute roles={['FUNCIONARIO']}>
                 <DashboardLayout><DashboardFuncionario /></DashboardLayout>

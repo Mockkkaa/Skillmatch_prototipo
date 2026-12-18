@@ -4,19 +4,12 @@ import autoTable from 'jspdf-autotable';
 
 const TIPO_LABELS = {
   postulaciones_programa: 'Postulaciones por Programa SENA',
-  empresas_vacantes: 'Empresas y Vacantes Habilitadas',
-  tasa_colocacion: 'Efectividad y Contrataciones',
+  empresas_vacantes: 'Postulaciones por empresa',
+  vacantes: 'Postulaciones por vacante',
 };
 
 function buildRows(programas) {
-  return programas.map((prog, idx) => {
-    const nombre = prog.programa || prog.nombre || 'Programa SENA';
-    const aprendices = Number(prog.cantidad ?? prog.total ?? 0);
-    const postulaciones = Math.round(aprendices * 1.8);
-    const tasa = Math.max(0, 80 - idx * 5);
-    const estado = idx < 3 ? 'Meta Superada' : 'En Seguimiento';
-    return { nombre, aprendices, postulaciones, tasa, estado };
-  });
+  return programas.map(p => ({ ...p, aprendices: p.total, estado: p.preselecciones }));
 }
 
 function triggerBlobDownload(blob, filename) {
@@ -58,7 +51,7 @@ export async function exportarExcel({ programas, stats, tipoReporte, fechaInicio
   // Banner institucional (Filas 1-2)
   sheet.mergeCells('A1:E2');
   const titleCell = sheet.getCell('A1');
-  titleCell.value = 'SKILLMATCH SENA — INFORME DE EMPLEABILIDAD Y COLOCACIÓN';
+  titleCell.value = 'SKILLMATCH SENA — INFORME DE POSTULACIONES';
   titleCell.font = { name: 'Calibri', size: 15, bold: true, color: { argb: 'FFFFFFFF' } };
   titleCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0A2E1A' } };
   titleCell.alignment = { vertical: 'middle', horizontal: 'center' };
@@ -86,11 +79,11 @@ export async function exportarExcel({ programas, stats, tipoReporte, fechaInicio
   sheet.getRow(5).height = 22;
 
   const kpis = [
-    ['Aprendices Activos', Number(stats?.total_aprendices ?? 0), 'Registrados en plataforma'],
-    ['Empresas Aliadas', Number(stats?.total_empresas ?? 0), 'Sector productivo vinculado'],
-    ['Vacantes Activas', Number(stats?.vacantes_activas ?? 0), 'Oportunidades disponibles'],
+    ['Aprendices', Number(stats?.total_aprendices ?? 0), 'Con postulaciones'],
+    ['Empresas', Number(stats?.total_empresas ?? 0), 'Con postulaciones'],
+    ['Vacantes', Number(stats?.vacantes_con_postulaciones ?? 0), 'Con postulaciones'],
     ['Postulaciones Totales', Number(stats?.total_postulaciones ?? 0), 'Aplicaciones registradas'],
-    ['Tasa de Colocación', stats?.tasaColocacion || '78.4%', 'Efectividad de vinculación APE'],
+    ['Preselección', stats.tasaPreseleccion, 'Estado actual'],
   ];
 
   kpis.forEach(([label, val, desc], i) => {
@@ -125,7 +118,7 @@ export async function exportarExcel({ programas, stats, tipoReporte, fechaInicio
   const tableTitleRowIdx = 12;
   sheet.mergeCells(`A${tableTitleRowIdx}:E${tableTitleRowIdx}`);
   const tableBanner = sheet.getCell(`A${tableTitleRowIdx}`);
-  tableBanner.value = 'DETALLE POR PROGRAMA DE FORMACIÓN SENA';
+  tableBanner.value = 'DETALLE DEL PERIODO';
   tableBanner.font = { name: 'Calibri', size: 11, bold: true, color: { argb: 'FF0A2E1A' } };
   tableBanner.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFEDF5EB' } };
   tableBanner.alignment = { vertical: 'middle', horizontal: 'left', indent: 1 };
@@ -134,11 +127,11 @@ export async function exportarExcel({ programas, stats, tipoReporte, fechaInicio
   // Encabezados de tabla
   const headerRowIdx = 13;
   const headers = [
-    'Programa de Formación SENA',
-    'Aprendices Inscritos',
+    'Grupo',
+    'Aprendices',
     'Postulaciones Registradas',
-    'Tasa de Vinculación',
-    'Estado de Cumplimiento',
+    'Preselección',
+    'Preselecciones',
   ];
   const headerRow = sheet.getRow(headerRowIdx);
   headerRow.height = 26;
@@ -161,11 +154,11 @@ export async function exportarExcel({ programas, stats, tipoReporte, fechaInicio
   });
 
   // Filas de datos
-  let totalAprendices = 0;
+
   let totalPostulaciones = 0;
 
   rows.forEach((item, idx) => {
-    totalAprendices += item.aprendices;
+
     totalPostulaciones += item.postulaciones;
 
     const r = sheet.getRow(headerRowIdx + 1 + idx);
@@ -187,7 +180,7 @@ export async function exportarExcel({ programas, stats, tipoReporte, fechaInicio
     r.getCell(4).numFmt = '0%';
     r.getCell(4).alignment = { vertical: 'middle', horizontal: 'center' };
 
-    const isMeta = item.estado === 'Meta Superada';
+    const isMeta = item.estado > 0;
     r.getCell(5).value = item.estado;
     r.getCell(5).font = {
       name: 'Calibri',
@@ -223,15 +216,13 @@ export async function exportarExcel({ programas, stats, tipoReporte, fechaInicio
   const totalRow = sheet.getRow(totalRowIdx);
   totalRow.height = 24;
   totalRow.getCell(1).value = 'TOTAL CONSOLIDADO';
-  totalRow.getCell(2).value = totalAprendices;
+  totalRow.getCell(2).value = stats.total_aprendices;
   totalRow.getCell(2).numFmt = '#,##0';
   totalRow.getCell(3).value = totalPostulaciones;
   totalRow.getCell(3).numFmt = '#,##0';
-  totalRow.getCell(4).value = rows.length
-    ? rows.reduce((acc, r) => acc + r.tasa, 0) / (rows.length * 100)
-    : 0;
+  totalRow.getCell(4).value = parseFloat(stats.tasaPreseleccion) / 100;
   totalRow.getCell(4).numFmt = '0%';
-  totalRow.getCell(5).value = `${rows.length} programas`;
+  totalRow.getCell(5).value = rows.reduce((n, r) => n + r.preselecciones, 0);
 
   for (let c = 1; c <= 5; c++) {
     const cell = totalRow.getCell(c);
@@ -294,7 +285,7 @@ export function exportarPDF({ programas, stats, tipoReporte, fechaInicio, fechaF
     { label: 'Aprendices', value: String(stats?.total_aprendices ?? 0) },
     { label: 'Empresas', value: String(stats?.total_empresas ?? 0) },
     { label: 'Postulaciones', value: String(stats?.total_postulaciones ?? 0) },
-    { label: 'Colocación', value: String(stats?.tasaColocacion || '78.4%') },
+    { label: 'Preselección', value: String(stats.tasaPreseleccion) },
   ];
 
   const cardWidth = 43;
@@ -329,11 +320,11 @@ export function exportarPDF({ programas, stats, tipoReporte, fechaInicio, fechaF
   autoTable(doc, {
     startY: 80,
     head: [[
-      'Programa de Formación SENA',
+      'Grupo',
       'Aprendices',
       'Postulaciones',
-      'Vinculación',
-      'Estado',
+      'Preselección',
+      'Preselecciones',
     ]],
     body: tableBody,
     theme: 'grid',
@@ -362,7 +353,7 @@ export function exportarPDF({ programas, stats, tipoReporte, fechaInicio, fechaF
     },
     didParseCell(data) {
       if (data.section === 'body' && data.column.index === 4) {
-        const isMeta = data.cell.raw === 'Meta Superada';
+        const isMeta = Number(data.cell.raw) > 0;
         data.cell.styles.textColor = isMeta ? [45, 135, 0] : [146, 64, 14];
         data.cell.styles.fillColor = isMeta ? [230, 247, 224] : [255, 240, 229];
       }
@@ -389,4 +380,135 @@ export function exportarPDF({ programas, stats, tipoReporte, fechaInicio, fechaF
   }
 
   doc.save(`reporte_empleabilidad_${fechaHoy}.pdf`);
+}
+
+// Ambas descargas usan los mismos datos guardados en la hoja de vida.
+export async function exportarHojaVida(data, formato) {
+  const unir = (...values) => values.filter(Boolean).join(' · ');
+  const fecha = value => value?.slice(0, 10);
+  const periodo = item => [fecha(item.fecha_inicio),
+    item.en_curso || item.actualmente_trabaja || item.actualmente_cursando
+      ? 'Actualidad' : fecha(item.fecha_fin)].filter(Boolean).join(' - ');
+  const nombre = [data.nombre, data.apellido].filter(Boolean).join(' ');
+  const filas = [
+    ['Contacto', unir(data.correo || data.email, data.telefono, data.ciudad)],
+    ['Programa', data.programa || data.programa_formacion],
+    ['Perfil profesional', data.perfil_profesional],
+    ['Objetivo', data.objetivo_profesional],
+    ['Disponibilidad', unir(data.disponibilidad, data.modalidad_preferida)],
+    ...(data.formacion || []).map(f => ['Formación', unir(f.titulo || f.programa, f.institucion, periodo(f), f.descripcion)]),
+    ...(data.experiencias || []).map(e => ['Experiencia', unir(e.cargo, e.empresa, periodo(e), e.descripcion)]),
+    ...(data.certificaciones || []).map(c => ['Certificación', unir(c.nombre, c.entidad_emisora, fecha(c.fecha_obtencion), c.url_certificado)]),
+    ...(data.habilidades || []).map(h => ['Habilidad', unir(h.nombre, h.nivel)]),
+  ].filter(([, detalle]) => detalle);
+  const archivo = 'Hoja_de_vida_' + nombre.replace(/[^\p{L}\d]+/gu, '_');
+
+  if (formato === 'pdf') {
+    const area = document.getElementById('cv-print-area');
+    if (!area) throw new Error('Vista de la hoja de vida no disponible');
+    return descargarVistaPDF(area, archivo);
+  }
+
+  const libro = new ExcelJS.Workbook();
+  const hoja = libro.addWorksheet('Hoja de vida', { views: [{ state: 'frozen', ySplit: 2 }] });
+  hoja.columns = [{ width: 26 }, { width: 78 }];
+  hoja.addRow(['Hoja de vida · ' + nombre]);
+  hoja.mergeCells('A1:B1');
+  hoja.addRow(['Sección', 'Detalle']);
+  hoja.addRows(filas);
+  hoja.eachRow((fila, i) => {
+    fila.height = i <= 2 ? 30 : Math.min(409, 20 * Math.ceil(String(fila.getCell(2).value).length / 64) + 12);
+    fila.eachCell((celda, j) => {
+      celda.alignment = { vertical: 'middle', wrapText: true, indent: 1 };
+      celda.font = { bold: i <= 2 || j === 1, size: i === 1 ? 15 : 11,
+        color: { argb: i <= 2 ? 'FFFFFFFF' : 'FF122E44' } };
+      celda.fill = { type: 'pattern', pattern: 'solid', fgColor: {
+        argb: i === 1 ? 'FF122E44' : i === 2 ? 'FF007041' : i % 2 ? 'FFF0F7F4' : 'FFFFFFFF',
+      } };
+    });
+  });
+  triggerBlobDownload(new Blob([await libro.xlsx.writeBuffer()], {
+    type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  }), archivo + '.xlsx');
+}
+
+// Conserva las medidas, el tema y la tipografía de la vista curricular.
+async function descargarVistaPDF(area, archivo) {
+  const { default: html2canvas } = await import('html2canvas');
+  await document.fonts.ready;
+  await Promise.all([...area.querySelectorAll('img')].map(img => img.decode().catch(() => {})));
+  const bounds = area.getBoundingClientRect();
+  const scale = Math.min(2, 15000 / bounds.height);
+  const canvas = await html2canvas(area, {
+    scale, useCORS: true, logging: false,
+    backgroundColor: getComputedStyle(area).backgroundColor,
+  });
+  const pdf = new jsPDF({ unit: 'mm', format: 'a4', compress: true });
+  const ancho = 194;
+  const alto = Math.floor(canvas.width * 281 / ancho);
+  // Evitar saltos sobre títulos, registros y líneas de párrafo.
+  const bloques = [];
+  const registrar = rect => {
+    if (rect.height * scale < alto * 0.9) bloques.push([
+      Math.floor((rect.top - bounds.top) * scale),
+      Math.ceil((rect.bottom - bounds.top) * scale),
+    ]);
+  };
+  area.querySelectorAll(':scope > div, h3, h4, [data-cv-item]').forEach(el => registrar(el.getBoundingClientRect()));
+  const walker = document.createTreeWalker(area, NodeFilter.SHOW_TEXT);
+  const range = document.createRange();
+  while (walker.nextNode()) {
+    range.selectNodeContents(walker.currentNode);
+    for (const rect of range.getClientRects()) registrar(rect);
+  }
+  const pagina = document.createElement('canvas');
+  pagina.width = canvas.width;
+  for (let inicio = 0; inicio < canvas.height;) {
+    let fin = Math.min(canvas.height, inicio + alto);
+    if (fin < canvas.height) {
+      for (const [top, bottom] of bloques.sort((a, b) => b[0] - a[0])) {
+        if (top < fin && bottom > fin && top > inicio + alto * 0.25) fin = top;
+      }
+    }
+    pagina.height = fin - inicio;
+    pagina.getContext('2d').drawImage(canvas, 0, -inicio);
+    if (inicio) pdf.addPage();
+    pdf.addImage(pagina, 'PNG', 8, 8, ancho, pagina.height * ancho / pagina.width);
+    inicio = fin;
+  }
+  pdf.save(archivo + '.pdf');
+}
+
+export async function exportarAPE({ titulo, columnas, filas, formato, fecha }) {
+  const encabezado = 'SENA APE · ' + titulo + ' · ' + fecha;
+  const archivo = 'APE_' + titulo + '_' + fecha;
+  if (formato === 'pdf') {
+    const pdf = new jsPDF({ orientation: 'landscape' });
+    pdf.setFontSize(15).setTextColor(15, 69, 50).text(encabezado, 14, 16);
+    autoTable(pdf, { startY: 23, head: [columnas], body: filas,
+      headStyles: { fillColor: [20, 100, 65] }, styles: { cellPadding: 3, fontSize: 9 },
+      rowPageBreak: 'avoid' });
+    pdf.save(archivo + '.pdf');
+    return;
+  }
+  const libro = new ExcelJS.Workbook();
+  const hoja = libro.addWorksheet(titulo, { views: [{ state: 'frozen', ySplit: 2 }] });
+  hoja.addRow([encabezado]);
+  hoja.mergeCells(1, 1, 1, columnas.length);
+  hoja.addRow(columnas);
+  hoja.addRows(filas);
+  hoja.columns.forEach((col, i) => {
+    col.width = filas.reduce((n, row) => Math.min(60, Math.max(n, String(row[i]).length + 4)), 23);
+    col.alignment = { wrapText: true, vertical: 'middle' };
+  });
+  for (const index of [1, 2]) {
+    const row = hoja.getRow(index);
+    row.height = 25;
+    row.font = { bold: true, color: { argb: 'FFFFFFFF' } };
+    row.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: index === 1 ? 'FF103C30' : 'FF146441' } };
+  }
+  hoja.autoFilter = { from: { row: 2, column: 1 }, to: { row: filas.length + 2, column: columnas.length } };
+  triggerBlobDownload(new Blob([await libro.xlsx.writeBuffer()], {
+    type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  }), archivo + '.xlsx');
 }

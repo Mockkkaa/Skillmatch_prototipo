@@ -98,7 +98,7 @@ export default function Ofertas() {
         </p>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(12, 1fr)', gap: '24px' }}>
+      <div className="page-columns">
         {/* Filters Sidebar */}
         <div style={{ gridColumn: 'span 4' }} className="filters-column">
           <Card style={{ position: 'sticky', top: '90px' }}>
@@ -201,7 +201,7 @@ export default function Ofertas() {
                 return (
                   <Card key={v.id} className="card-interactive" style={{ padding: '24px' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '16px', flexWrap: 'wrap' }}>
-                      <div style={{ flex: 1, minWidth: '260px' }}>
+                      <div style={{ flex: 1, minWidth: 'min(100%, 260px)' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
                           <Badge variant="primary">{v.modalidad || 'Presencial'}</Badge>
                           <Badge variant="gray">{v.tipo_contrato || 'Contrato de Aprendizaje'}</Badge>

@@ -21,13 +21,6 @@ const notificacionesRoutes = require('./routes/notificaciones');
 
 const app = express();
 
-// ── Charset UTF-8 en todas las respuestas ─────────────────────────────
-// Garantiza que tildes, ñ y caracteres especiales lleguen bien al frontend
-app.use((req, res, next) => {
-  res.setHeader('Content-Type', 'application/json; charset=utf-8');
-  next();
-});
-
 // CORS
 app.use(cors({
   origin: process.env.FRONTEND_URL || 'http://localhost:5173',
@@ -60,6 +53,7 @@ app.use('/api/postulaciones', postulacionesRoutes);
 app.use('/api/empresas', empresasRoutes);
 app.use('/api/users', usersRoutes);
 app.use('/api/reportes', reportesRoutes);
+app.use('/api/ape', require('./routes/ape'));
 app.use('/api/notificaciones', notificacionesRoutes);
 
 // 404 and global error handlers

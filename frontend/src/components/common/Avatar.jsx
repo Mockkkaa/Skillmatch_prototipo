@@ -25,7 +25,9 @@ export default function Avatar({
     <div className={`avatar avatar-${size} ${className}`} style={style}>
       {src && !imgError ? (
         <img
-          src={src}
+          src={src.startsWith('/uploads/photos/')
+            ? (import.meta.env.VITE_API_URL || 'http://localhost:3001/api').replace(/\/api\/?$/, '') + src
+            : src}
           alt={name || 'Avatar'}
           onError={() => setImgError(true)}
         />

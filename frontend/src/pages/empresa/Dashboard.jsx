@@ -122,7 +122,7 @@ export default function DashboardEmpresa() {
       </div>
 
       {/* Main Grid */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(12, 1fr)', gap: '24px' }}>
+      <div className="page-columns">
         <div style={{ gridColumn: 'span 8' }} className="empresa-main-col">
           <Card>
             <div className="card-header flex justify-between items-center">

@@ -181,7 +181,7 @@ export default function Experiencia() {
               }}
             >
               <div className="flex justify-between items-start flex-wrap gap-4">
-                <div style={{ flex: 1, minWidth: '280px' }}>
+                <div style={{ flex: 1, minWidth: 'min(100%, 280px)' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
                     <span
                       style={{
@@ -265,7 +265,7 @@ export default function Experiencia() {
             <Button variant="ghost" onClick={handleCloseModal}>
               Cancelar
             </Button>
-            <Button variant="primary" onClick={handleSubmit} loading={saving}>
+            <Button variant="primary" onClick={handleSubmit} isLoading={saving}>
               Guardar experiencia
             </Button>
           </>

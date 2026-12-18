@@ -243,7 +243,7 @@ export default function NuevaVacante({ isEdit = false }) {
               <Button type="button" variant="ghost" onClick={() => navigate(-1)}>
                 Cancelar
               </Button>
-              <Button type="submit" variant="primary" size="lg" loading={saving}>
+              <Button type="submit" variant="primary" size="lg" isLoading={saving}>
                 {isEdit ? 'Guardar Cambios' : 'Publicar Vacante'}
               </Button>
             </div>

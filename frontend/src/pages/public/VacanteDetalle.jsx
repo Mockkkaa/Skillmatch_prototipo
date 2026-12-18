@@ -118,7 +118,7 @@ export default function VacanteDetalle() {
 
       {message && <Alert variant={message.type} className="mb-6">{message.text}</Alert>}
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(12, 1fr)', gap: '24px' }}>
+      <div className="page-columns">
         {/* Main Details */}
         <div style={{ gridColumn: 'span 8' }} className="vacancy-main-column">
           <Card>
@@ -127,6 +127,7 @@ export default function VacanteDetalle() {
                 style={{
                   display: 'flex',
                   gap: '20px',
+                  flexWrap: 'wrap',
                   alignItems: 'flex-start',
                   paddingBottom: '24px',
                   borderBottom: '1px solid var(--color-border-light)',
@@ -151,7 +152,7 @@ export default function VacanteDetalle() {
                   {company ? company.charAt(0) : 'E'}
                 </div>
                 <div>
-                  <div style={{ display: 'flex', gap: '8px', marginBottom: '8px' }}>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginBottom: '8px' }}>
                     <Badge variant="primary">{vacante.modalidad || 'Híbrido'}</Badge>
                     <Badge variant="gray">{vacante.tipo_contrato || 'Contrato de Aprendizaje'}</Badge>
                   </div>
@@ -221,7 +222,7 @@ export default function VacanteDetalle() {
                   size="lg"
                   fullWidth
                   onClick={handleOpenConfirm}
-                  loading={postulando}
+                  isLoading={postulando}
                   disabled={message?.type === 'success'}
                 >
                   {message?.type === 'success' ? '✓ Postulado con éxito' : 'Postularme ahora'}

@@ -2,7 +2,8 @@ import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
 export function PublicOnlyRoute({ children }) {
-  const { isAuthenticated, user } = useAuth();
+  const { isAuthenticated, user, loading } = useAuth();
+  if (loading) return null;
   if (isAuthenticated) {
     return <Navigate to={getDashboardPath(user?.rol)} replace />;
   }
@@ -10,9 +11,10 @@ export function PublicOnlyRoute({ children }) {
 }
 
 export function ProtectedRoute({ children, roles }) {
-  const { isAuthenticated, user } = useAuth();
+  const { isAuthenticated, user, loading } = useAuth();
   const location = useLocation();
 
+  if (loading) return null;
   if (!isAuthenticated) {
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
@@ -33,9 +35,10 @@ export function ProtectedRoute({ children, roles }) {
   return children;
 }
 
-function getDashboardPath(rol) {
+export function getDashboardPath(rol) {
   const r = (rol || '').toUpperCase();
-  if (r === 'ADMINISTRADOR' || r === 'ADMIN' || r === 'FUNCIONARIO') return '/admin';
+  if (r === 'FUNCIONARIO') return '/funcionario';
+  if (r === 'ADMINISTRADOR' || r === 'ADMIN') return '/admin';
   if (r === 'EMPRESA') return '/empresa';
   return '/dashboard';
 }

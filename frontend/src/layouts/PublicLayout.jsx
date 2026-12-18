@@ -70,7 +70,7 @@ export default function PublicLayout({ children }) {
             <button
               className="mobile-menu-btn"
               onClick={() => setMobileOpen(!mobileOpen)}
-              aria-label="Abrir menú"
+              aria-expanded={mobileOpen} aria-label={mobileOpen ? "Cerrar menú" : "Abrir menú"}
             >
               <span></span>
               <span></span>

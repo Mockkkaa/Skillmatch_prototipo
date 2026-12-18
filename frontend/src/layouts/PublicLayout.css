@@ -191,7 +191,7 @@ main {
   }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 1024px) {
   .public-nav {
     position: absolute;
     top: var(--header-height);
@@ -229,10 +229,20 @@ main {
     display: flex;
   }
 
-  .mobile-menu-btn {
+  .public-header .mobile-menu-btn {
     display: flex;
   }
 
+  .public-nav {
+    max-height: calc(100dvh - var(--header-height));
+    overflow-y: auto;
+    visibility: hidden;
+  }
+  .public-nav.open { visibility: visible; }
+}
+
+@media (max-width: 768px) {
+  .mobile-menu-btn { display: flex; }
   .footer-grid {
     grid-template-columns: 1fr;
     gap: var(--space-6);

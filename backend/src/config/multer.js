@@ -26,12 +26,10 @@ const fileFilter = (req, file, cb) => {
 
   // Fix: multer 2.x encodes originalname in latin1 from some clients
   // Decode the filename correctly to handle special characters
-  if (file.originalname) {
-    try {
-      file.originalname = Buffer.from(file.originalname, 'latin1').toString('utf8');
-    } catch (e) {
-      // keep original if decode fails
-    }
+  if (file.originalname && /^[\x00-\xff]+$/.test(file.originalname)) {
+    const bytes = Buffer.from(file.originalname, 'latin1');
+    const decoded = bytes.toString('utf8');
+    if (Buffer.from(decoded, 'utf8').equals(bytes)) file.originalname = decoded;
   }
 
   if (allowedTypes.includes(file.mimetype)) {
